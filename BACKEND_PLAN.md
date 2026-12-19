@@ -1,200 +1,164 @@
-# Backend Plan — System Design Website ko Top Platform Banana
+# Backend Plan — 100% FREE Version (₹0 hamesha)
 
-Goal: static website ko ek real product banana — login, cloud progress, AI tutor, voice mock interview, community, leaderboard aur payments ke saath. Ye plan Pratham ke existing skills (Python, FastAPI) par based hai taaki seekhna aur banana dono saath ho.
-
----
-
-## 1. Recommended Architecture
-
-```
-User (Browser / Mobile)
-        |
-   Cloudflare (CDN, DNS, SSL, DDoS protection)
-        |
-   Frontend (GitHub Pages / Vercel)  ---- static site, fast, free
-        |
-        +---- Supabase (Auth + Postgres + Storage + Realtime)
-        |        - Google/GitHub/Email login
-        |        - Progress, notes, bookmarks, XP, leaderboard
-        |        - Row Level Security (har user sirf apna data)
-        |
-        +---- FastAPI Backend (Render)
-                 - AI tutor (RAG over lesson content)
-                 - AI mock interview evaluation
-                 - Voice mock session tokens (WebRTC)
-                 - Payments webhooks (Razorpay)
-                 - Email/reminders, admin APIs
-                        |
-                 +------+-------+
-                 |              |
-              Redis (Upstash)  AI APIs (LLM + Voice)
-              cache, rate      tutor, mock scoring,
-              limit, queues    speech-to-speech
-```
-
-### Kyun ye stack?
-- **Supabase:** Auth + Postgres + Storage ek saath. Free tier me 50,000 monthly active users, 500 MB database, 1 GB storage. Mumbai region (ap-south-1) available hai, Indian users ke liye fast. Dhyaan: free project 1 week inactivity par pause ho jata hai aur backups nahi hote — production me Pro ($25/month) lena hoga.
-- **FastAPI (Render):** Pratham ko already aata hai. Free tier par service 15 minute idle ke baad sleep ho jati hai (wake hone me ~1 minute); always-on ke liye $7/month wala instance.
-- **Frontend static hi rakho:** GitHub Pages/Vercel free hai, CDN se fast hai, backend sirf wahan lagao jahan zaroorat hai. Ye khud ek achha system design lesson hai.
-- **Redis (Upstash):** leaderboard, rate limiting, AI response cache, mock session state.
+Rule: **koi paid plan nahi, koi domain nahi, koi card nahi.** Har cheez free tier par chalegi. Free tiers ki limits hoti hain — ye plan un limits ke aas-paas design kiya gaya hai taaki website bina paise ke top level tak ja sake.
 
 ---
 
-## 2. Database Schema (Postgres / Supabase)
+## 1. Free Stack (sab ₹0)
+
+| Kaam | Service | Free limit | Limit ka jugaad |
+|---|---|---|---|
+| Website hosting | GitHub Pages ya Cloudflare Pages | Free, SSL ke saath | `pratham83111.github.io/eco` jaisa free address — domain khareedna hi nahi |
+| Login + Database | Supabase Free | 50,000 monthly users, 500 MB DB, 1 GB storage | 1 week idle par pause hota hai → GitHub Actions se roz ek chhoti query (keep-alive) bhejkar jagaye rakho |
+| Backend API | FastAPI on Render Free | 750 hours/month | 15 min idle par sota hai, jaghne me ~1 min → frontend par "server jag raha hai…" message dikhao; AI wale kaam hi backend se karo, baaki sab Supabase se seedha |
+| Cache / Rate limit | Upstash Redis Free | 500K commands/month, 256 MB | Sirf AI rate-limit aur leaderboard ke liye use karo, har request par nahi |
+| AI Tutor / Mock scoring | Groq Free + Gemini Free (dono) | Groq: ~1,000 requests/day (200K tokens/day); Gemini Flash-Lite: ~500 requests/day | Dono ko fallback chain me rakho — ek ki limit khatam, dusra chalega. Jawab cache karo taaki wahi sawal dobara AI ko na jaye |
+| Voice mock | Browser ki Web Speech API + Groq Whisper Free | Browser speech bilkul free; Whisper ~2,000 requests/day | User bole → browser/Whisper text banaye → free LLM follow-up poochhe → browser ki awaaz (TTS) bole. Paid voice API ki zaroorat hi nahi |
+| Email | Resend Free ya Brevo Free | Resend: 3,000/month (100/day); Brevo: 300/day | Sirf zaroori email — welcome, weekly revision. Roz ke reminder email mat bhejo, website par streak dikhao |
+| Analytics | PostHog Free / Cloudflare Analytics | 1M events/month | Kaafi se zyada hai shuruaat ke liye |
+| Error tracking | Sentry Free | 5,000 errors/month | — |
+| Cron jobs / Backup | GitHub Actions Free | Public repo me unlimited minutes | Keep-alive ping, hafte me ek database backup export, reminder emails |
+| Videos | YouTube (apna channel) | Free, unlimited | Apne Hindi videos banao, website me embed karo — hosting free, views se audience bhi |
+| Community | Supabase tables (khud ka) ya GitHub Discussions | Free | Topic ke neeche comments khud banao; ya GitHub Discussions embed |
+| Certificate | Website par hi banao | Free | Unique verify link database se — paisa kahin nahi lagta |
+
+**Payments/premium: plan se hata diya.** Website sabke liye free rahegi — ye khud sabse badi marketing hai ("ByteByteGo ₹10,000 ka, hum free").
+
+---
+
+## 2. Architecture
+
+```
+User
+  |
+GitHub Pages / Cloudflare Pages (free hosting, free address)
+  |
+  +---- Supabase Free ---- login, progress, notes, XP, leaderboard,
+  |                        discussions, certificates (RLS security)
+  |
+  +---- FastAPI (Render Free) ---- sirf AI wale kaam
+              |
+              +---- Groq Free API (pehla choice)
+              +---- Gemini Free API (fallback)
+              +---- Upstash Redis Free (rate limit + jawab cache)
+
+GitHub Actions (free) ---- roz Supabase keep-alive, weekly backup
+YouTube (free) ---------- apne videos
+```
+
+Dhyaan do: zyada tar kaam frontend seedha Supabase se karega (login, progress, notes) — backend sirf AI ke liye hai kyunki API keys chhupani hoti hain. Isse Render ke sone se website ka main hissa kabhi slow nahi hoga.
+
+---
+
+## 3. Database Schema (Supabase Postgres)
 
 | Table | Kaam |
 |---|---|
-| `profiles` | user id, name, avatar, level, xp, streak, created_at |
-| `topics` | 30 topics ka content (slug, title, level, body, video_url) — baad me CMS se edit |
-| `case_studies` | 15+ cases (requirements, estimation, apis, data_model, deep_dives, tradeoffs) |
-| `user_progress` | user_id, topic_slug, status, completed_at |
-| `notes` | user_id, topic_slug, note text |
-| `bookmarks` | user_id, item_type, item_slug |
-| `quiz_attempts` | user_id, score, weak_topics, answers, created_at |
-| `flashcard_reviews` | user_id, card_id, rating, ease, interval, next_due |
-| `mock_attempts` | user_id, question, transcript, diagram_json, score, rubric, feedback |
-| `diagrams` | user_id, title, diagram_json, is_public |
-| `badges` / `user_badges` | achievements |
-| `discussions` / `comments` | community doubts, har topic ke neeche |
-| `subscriptions` | plan, status, razorpay ids, valid_till |
-| `ai_usage` | user_id, feature, tokens, cost — AI kharcha control karne ke liye |
-| `embeddings` (pgvector) | lesson content ke vectors, AI tutor RAG ke liye |
+| `profiles` | name, avatar, xp, level, streak |
+| `user_progress` | kaun sa topic complete |
+| `notes`, `bookmarks` | user ke notes aur saved items |
+| `quiz_attempts` | score, weak topics |
+| `flashcard_reviews` | spaced repetition schedule |
+| `mock_attempts` | sawal, jawab, AI score, feedback |
+| `diagrams` | saved architecture diagrams |
+| `discussions`, `comments` | community doubts |
+| `certificates` | unique verify code |
+| `ai_cache` | common AI sawalo ke jawab (dobara AI call nahi) |
+| `ai_usage` | roz ka AI istemal, limit control ke liye |
 
-Har table par **Row Level Security**: user sirf apni rows padh/likh sakta hai. Public content (topics, cases) sab padh sakte hain.
+Har table par **Row Level Security** — har user sirf apna data dekhega.
 
 ---
 
-## 3. API Design (FastAPI)
+## 4. AI ko Free me Chalana (sabse important hissa)
 
-```
-POST /api/ai/tutor            {topic_slug, question} -> jawab + sources
-POST /api/ai/mock/evaluate    {question, answer_text, diagram_json} -> score, rubric, feedback
-POST /api/ai/mock/voice-token {} -> short-lived WebRTC token (voice mock ke liye)
-GET  /api/leaderboard         -> top users (Redis sorted set se)
-POST /api/payments/order      -> Razorpay order banao
-POST /api/payments/webhook    -> payment confirm, subscription activate
-POST /api/reminders/subscribe -> daily revision reminder (email)
-GET  /api/admin/stats         -> users, attempts, AI cost (sirf admin)
-```
+Free AI ki roz ki limit hoti hai, isliye 4 tricks:
 
-Rules:
-- Har AI endpoint par **rate limit** (free user: din me 10 tutor sawal, 1 mock; premium: zyada).
-- AI jawab **cache** karo common sawalo ke liye (Redis) — kharcha kam hoga.
-- API keys sirf backend par, kabhi frontend me nahi.
+1. **Cache:** "Caching kya hai?" jaise common sawal ka jawab ek baar AI se lo, database me rakho, phir sabko wahi do. 80% sawal repeat hote hain.
+2. **Do provider fallback:** Pehle Groq, limit khatam ho toh Gemini. Dono milakar roz ~1,500 AI jawab free.
+3. **Per-user limit:** Har user ko roz 10 tutor sawal + 2 mock evaluation. Isse ek user poori limit nahi kha sakta.
+4. **Chhota context:** Poori lesson mat bhejo, sirf relevant hissa (RAG). Tokens kam = limit der se khatam.
+
+**Voice mock free me:** Browser ki speech recognition (Chrome me free) user ki awaaz ko text banayegi, free LLM interviewer banega, browser ki TTS awaaz me jawab dega. Quality paid voice jitni smooth nahi hogi, lekin kaam karega aur ₹0 lagega. Jahan browser support na kare, wahan Groq Whisper free tier backup hai.
 
 ---
 
-## 4. AI Features ka Plan
+## 5. Free Limits aur Unka Sach
 
-### Phase A — AI Tutor (pehle ye)
-1. Lesson content ko chunks me todo, embeddings banao, pgvector me rakho.
-2. User sawal poochhe -> relevant chunks dhundho (RAG) -> LLM ko context + sawal bhejo -> Hinglish me jawab + "is topic me padho" link.
-3. Har jawab ke saath source topic dikhao taaki galat jawab pakda ja sake.
-
-### Phase B — Text Mock Evaluation
-1. User jawab likhe + diagram banaye.
-2. LLM rubric par score de: requirements, estimation, API, high-level design, deep dive, trade-offs, communication.
-3. Hire / No-hire style verdict + 3 specific sudhaar.
-
-### Phase C — Voice Mock (sabse mehenga, sabse baad me)
-- WebRTC se browser seedha voice AI se connect hoga, backend sirf token dega aur transcript/diagram save karega.
-- Cost ka andaza: mini voice model par lagbhag $0.02–0.05 per minute, flagship par $0.06–0.11 per minute. 35-minute mock = mini par takreeban $0.70–1.75, flagship par $2–4.
-- Isliye voice mock sirf premium/paid feature rakho, free me 1 trial.
-
----
-
-## 5. Payments (India-first)
-
-- **Razorpay** — UPI, cards, netbanking. Free plan hamesha free rakho (mind graph, topics, quiz).
-- **Premium (₹299/month ya ₹1,499/year jaisa kuch):** AI tutor unlimited, voice mocks, certificate, offline download, company-wise packs.
-- Webhook se subscription activate karo, kabhi frontend ke bharose mat raho.
-
----
-
-## 6. Phase-wise Roadmap
-
-### Phase 1 — Login + Cloud Progress (Week 1–2)
-- Supabase project (Mumbai region), Google + GitHub + email login
-- `profiles`, `user_progress`, `notes`, `bookmarks`, `quiz_attempts`, `flashcard_reviews` tables + RLS
-- Website me login button, localStorage progress ko cloud se sync karo (pehle login par purana data upload)
-- Leaderboard (XP based), streak server-side
-- **Cost: ₹0** (free tiers)
-
-### Phase 2 — Content Backend + Community (Week 3–4)
-- Topics/cases database me, admin page se naya lesson add karo bina code chhuye
-- Har topic ke neeche discussion/comments, doubt poochho
-- Email reminders (Resend free tier), weekly revision email
-- Analytics (PostHog) + error tracking (Sentry) — pata chale users kahan atak rahe hain
-- **Cost: ₹0–500/month** (domain ~₹800/year alag)
-
-### Phase 3 — AI Tutor + Text Mock (Week 5–6)
-- FastAPI backend Render par, pgvector RAG tutor
-- Text mock evaluation rubric ke saath, attempts history
-- Rate limits + AI usage table + cost dashboard
-- **Cost: AI usage ke hisaab se, shuruaat me $5–20/month**
-
-### Phase 4 — Payments + Premium (Week 7–8)
-- Razorpay integration, premium gates, verifiable certificate (unique link)
-- Supabase Pro ($25/month) jab real users aane lagein — pause/backup ki tension khatam
-- Render always-on ($7/month) taaki backend soye nahi
-- **Cost: ~$32/month + AI usage**
-
-### Phase 5 — Voice Mock + Scale (Month 3+)
-- Voice mock WebRTC, transcript + diagram replay, hire/no-hire report
-- Redis cache, CDN, database indexes, read replica jab traffic badhe
-- Mobile app (PWA pehle, phir React Native agar zaroorat pade)
-
----
-
-## 7. Cost Summary
-
-| Stage | Monthly cost | Kya milega |
+| Limit | Asar | Hal |
 |---|---|---|
-| Shuruaat (Phase 1–2) | ₹0 | Login, cloud progress, leaderboard, community |
-| AI ke saath (Phase 3) | $5–20 | AI tutor + text mock |
-| Real users (Phase 4) | ~$32 + AI | No pause, backups, always-on backend, payments |
-| Scale (Phase 5) | Usage based | Voice mock sirf premium users ke liye |
+| Supabase 1 week idle = pause | Website ka data band | GitHub Actions roz ping karega — pause hoga hi nahi |
+| Supabase backup nahi (free) | Data kho sakta hai | GitHub Actions se hafte me backup export (private jagah par) |
+| Render backend sota hai | Pehli AI request ~1 min slow | "AI jag raha hai, 30 second ruko" message + cache se zyada tar jawab turant |
+| AI roz ~1,500 jawab | Bahut zyada users aaye toh limit | Cache + per-user limit; limit khatam ho toh saaf message "aaj ka AI quota khatam, kal phir aao" |
+| Free address (github.io) | Brand thoda kamzor | Naam achha rakho, baad me kabhi domain lena ho toh lena — abhi nahi |
+| Email 100/day | Sabko roz email nahi | Sirf weekly email, batches me |
 
-Domain: ~₹800–1,200/year. Ye sabse pehle lena chahiye, brand yahi se banta hai.
-
----
-
-## 8. Security Checklist
-
-- Row Level Security har table par, bina iske Supabase public mat karo
-- API keys/secret sirf backend environment variables me
-- Rate limiting har AI aur auth endpoint par
-- User input sanitize karo (notes, comments, diagram JSON, import files)
-- Backups: Supabase Pro par daily, usse pehle hafte me ek manual export
-- Privacy policy + terms page, account delete ka option (ye trust ke liye zaroori hai)
+Sach ye hai: **hazaaron users tak ye sab free chalega.** Jab lakhon users aayenge tab sochna padega — tab tak website khud kamaane layak ho jayegi, aur faisla tab ka hai, abhi ka nahi.
 
 ---
 
-## 9. Repo Structure (jab backend shuru karo)
+## 6. Phase-wise Roadmap (sab free)
+
+### Phase 1 — Live + Login (Week 1–2)
+- GitHub Pages par website live (free address)
+- Supabase free project (Mumbai region), Google/GitHub/email login
+- Progress, notes, bookmarks, XP cloud sync; leaderboard
+- GitHub Actions keep-alive taaki Supabase pause na ho
+
+### Phase 2 — Community + Content (Week 3–4)
+- Topic ke neeche discussions/comments
+- Apna YouTube channel, pehle 5 Hindi videos embed
+- Weekly revision email (Resend/Brevo free)
+- PostHog analytics + Sentry errors
+
+### Phase 3 — Free AI Tutor + Mock (Week 5–6)
+- FastAPI Render free par, Groq + Gemini fallback
+- AI tutor lesson content se jawab de, jawab cache ho
+- Text mock evaluation rubric + hire/no-hire style feedback
+- Per-user daily limits
+
+### Phase 4 — Voice Mock + Certificate (Week 7–8)
+- Browser speech se voice mock (bilkul free)
+- Verifiable certificate unique link ke saath
+- Simulators: consistent hashing, cache, load balancer (frontend me hi, free)
+
+---
+
+## 7. Security (free me bhi poori)
+
+- Row Level Security har table par
+- AI API keys sirf backend me, kabhi website ke code me nahi
+- Rate limit har AI endpoint par
+- User input sanitize (notes, comments, import files)
+- Weekly backup GitHub Actions se
+- Privacy policy + account delete option
+
+---
+
+## 8. Repo Structure
 
 ```
 eco/
-├── index.html              # abhi ki website
-├── frontend/               # baad me alag app (agar Next.js par jao)
+├── index.html              # website
 ├── backend/
-│   ├── main.py             # FastAPI app
-│   ├── routers/            # ai.py, payments.py, leaderboard.py, admin.py
-│   ├── services/           # rag.py, mock_eval.py, voice.py
-│   ├── models.py
+│   ├── main.py             # FastAPI (sirf AI endpoints)
+│   ├── ai.py               # Groq/Gemini fallback + cache
 │   └── requirements.txt
 ├── supabase/
-│   ├── migrations/         # SQL schema, RLS policies
-│   └── seed.sql            # topics/cases ka data
+│   └── schema.sql          # tables + RLS policies
+├── .github/workflows/
+│   ├── keep-alive.yml      # Supabase ko jagaye rakho
+│   └── backup.yml          # weekly backup
 └── BACKEND_PLAN.md         # ye file
 ```
 
 ---
 
-## 10. Pehla Kadam (is hafte)
+## 9. Pehla Kadam
 
-1. Domain khareedo aur GitHub Pages par site live karo.
-2. Supabase free project banao (Mumbai region), Google login on karo.
-3. `profiles` + `user_progress` table aur RLS lagao.
-4. Website me login + progress sync jodo.
+1. GitHub Pages on karo — website aaj hi live, ₹0.
+2. Supabase free account banao (card nahi lagega), Mumbai region project.
+3. Login + progress sync jodo.
 
-Itna ho jate hi website "prototype" se "product" ban jayegi — phir AI aur payments aaram se judte jayenge.
+Teeno kaam bina ek rupaya diye ho jayenge.
