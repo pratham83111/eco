@@ -50,4 +50,30 @@ GitHub repo → Settings → Secrets and variables → Actions → New repositor
 - `SUPABASE_URL` = Project URL
 - `SUPABASE_ANON_KEY` = anon public key
 
-Phir `.github/workflows/keep-alive.yml` roz Supabase ko jagaye rakhega, bilkul free.
+Phir GitHub repo me **Actions** tab → **New workflow** → **set up a workflow yourself** →
+file ka naam `keep-alive.yml` rakho aur ye paste karke commit kar do
+(Muse ke GitHub access ko workflow files push karne ki permission nahi hai, isliye ye ek file tumhe dalni hai):
+
+```yaml
+name: Supabase keep-alive
+on:
+  schedule:
+    - cron: "17 4 * * *"
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Supabase
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ]; then echo "Secrets set nahi hain, skip."; exit 0; fi
+          curl -sf "$SUPABASE_URL/rest/v1/profiles?select=id&limit=1" \
+            -H "apikey: $SUPABASE_ANON_KEY" \
+            -H "Authorization: Bearer $SUPABASE_ANON_KEY" > /dev/null
+          echo "Supabase jag gaya."
+```
+
+Ye roz Supabase ko jagaye rakhega, bilkul free.
