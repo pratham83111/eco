@@ -1,0 +1,1826 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>System Design — Graph Me Samjho</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#e9eff7; --bg2:#dde7f3; --panel:#ffffff; --panel2:#f2f6fc; --ink:#0b1b30; --muted:#52657c;
+  --line:#c4d2e4; --line2:#9db4cf; --blue:#1d5fd6; --blue-soft:#dbe8fd; --teal:#0b7a6e; --teal-soft:#d3f0ea;
+  --amber:#b45309; --amber-soft:#fdeecb; --violet:#6d28d9; --violet-soft:#e9defc; --rose:#be123c; --rose-soft:#fde0e7;
+  --nav:rgba(233,239,247,.88); --shadow:0 18px 44px rgba(11,27,48,.14); --grid:rgba(29,95,214,.09);
+  --code:#0b1b30; --code-ink:#cfe3ff;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#060f1e; --bg2:#0a1830; --panel:#0c1c34; --panel2:#102540; --ink:#e8f0fa; --muted:#9db2ca;
+    --line:#21395c; --line2:#33527e; --blue:#5b9bff; --blue-soft:#173763; --teal:#2dd4bf; --teal-soft:#0d3532;
+    --amber:#fbbf24; --amber-soft:#3a2c0d; --violet:#b79cff; --violet-soft:#2c1f57; --rose:#fb7185; --rose-soft:#431826;
+    --nav:rgba(6,15,30,.88); --shadow:0 18px 44px rgba(0,0,0,.45); --grid:rgba(91,155,255,.10);
+    --code:#040b16; --code-ink:#cfe3ff;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:
+  linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px),
+  linear-gradient(180deg,var(--bg),var(--bg2));
+  background-size:34px 34px,34px 34px,100% 100%;
+  color:var(--ink);font-family:"IBM Plex Sans",system-ui,sans-serif;line-height:1.55;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+h1,h2,h3{font-family:"Bricolage Grotesque",sans-serif;line-height:1.08;margin:0;letter-spacing:-.01em}
+p{margin:0}
+a{color:var(--blue)}
+button{font:inherit;cursor:pointer;color:inherit}
+button,[role="button"],input,select,summary{min-height:2.25rem}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px;border-radius:6px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+.mono{font-family:"JetBrains Mono",monospace}
+
+/* nav */
+nav{position:sticky;top:0;z-index:40;background:var(--nav);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.nav-in{display:flex;align-items:center;gap:18px;padding:10px 0}
+.brand{display:flex;align-items:center;gap:10px;font-family:"Bricolage Grotesque";font-weight:800;font-size:1.05rem;text-decoration:none;color:var(--ink)}
+.brand svg{flex:none}
+.nav-links{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+.nav-links a{color:var(--muted);text-decoration:none;font-weight:600;font-size:.92rem;padding:8px 11px;border-radius:9px}
+.nav-links a:hover{background:var(--panel2);color:var(--ink)}
+.progress-pill{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:5px 12px 5px 8px;font-size:.85rem;font-weight:700;white-space:nowrap}
+.progress-ring{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:.62rem;font-family:"JetBrains Mono";
+  background:conic-gradient(var(--teal) calc(var(--p,0)*1%),var(--line) 0)}
+.progress-ring i{width:19px;height:19px;border-radius:50%;background:var(--panel);display:grid;place-items:center;font-style:normal}
+@media(max-width:760px){.nav-links{display:none}.progress-pill{margin-left:auto}}
+
+/* hero */
+.hero{display:grid;grid-template-columns:1.05fr .95fr;gap:36px;align-items:center;padding:52px 0 40px}
+.eyebrow{font-family:"JetBrains Mono";font-size:.78rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--blue)}
+.hero h1{font-size:clamp(2.3rem,5.4vw,3.9rem);font-weight:800;margin:12px 0 16px}
+.hero h1 .hl{color:var(--blue)}
+.hero h1 .hl2{box-shadow:inset 0 -.32em 0 var(--amber-soft)}
+.hero .sub{color:var(--muted);font-size:1.08rem;max-width:34rem}
+.hero-cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
+.btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line2);background:var(--panel);color:var(--ink);
+  font-weight:700;padding:11px 18px;border-radius:12px;text-decoration:none;font-size:.97rem}
+.btn:hover{border-color:var(--blue);color:var(--blue)}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.primary:hover{background:var(--ink);border-color:var(--ink);color:#fff}
+.hero-stats{display:flex;gap:26px;margin-top:32px;flex-wrap:wrap}
+.hero-stats b{font-family:"Bricolage Grotesque";font-size:1.5rem;display:block;line-height:1}
+.hero-stats span{color:var(--muted);font-size:.85rem;font-weight:600}
+
+.flow-card{background:var(--panel);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:22px}
+.flow-card h3{font-size:1rem;margin-bottom:4px}
+.flow-card .cap{color:var(--muted);font-size:.88rem;margin-bottom:18px}
+.flow{display:flex;flex-direction:column;gap:0;align-items:center}
+.frow{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;width:100%}
+.fbox{border:1.5px solid var(--line2);background:var(--panel2);border-radius:12px;padding:9px 14px;font-weight:700;font-size:.9rem;text-align:center;position:relative}
+.fbox small{display:block;font-weight:500;color:var(--muted);font-size:.74rem}
+.fbox.blue{border-color:var(--blue);background:var(--blue-soft)}
+.fbox.teal{border-color:var(--teal);background:var(--teal-soft)}
+.fbox.amber{border-color:var(--amber);background:var(--amber-soft)}
+.fbox.violet{border-color:var(--violet);background:var(--violet-soft)}
+.farrow{width:2px;height:26px;background:var(--line2);position:relative;margin:2px 0}
+.farrow::after{content:"";position:absolute;left:50%;bottom:-1px;transform:translateX(-50%);border:5px solid transparent;border-top:7px solid var(--line2);border-bottom:0}
+.farrow .dot{position:absolute;left:50%;width:8px;height:8px;border-radius:50%;background:var(--amber);transform:translateX(-50%);animation:drop 1.8s ease-in infinite}
+@keyframes drop{0%{top:-2px;opacity:0}25%{opacity:1}100%{top:20px;opacity:0}}
+@media (prefers-reduced-motion:reduce){.farrow .dot{animation:none;top:8px}html{scroll-behavior:auto}}
+.flow-note{margin-top:16px;background:var(--code);color:var(--code-ink);border-radius:12px;padding:12px 14px;font-family:"JetBrains Mono";font-size:.8rem;overflow-x:auto;white-space:nowrap}
+
+/* sections */
+section{padding:44px 0 8px}
+.sec-head{display:flex;align-items:end;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:20px}
+.sec-head h2{font-size:clamp(1.7rem,3.4vw,2.4rem);font-weight:800;margin-top:8px}
+.sec-head .desc{color:var(--muted);max-width:36rem;margin-top:8px}
+
+/* mind graph */
+.graph-shell{display:grid;grid-template-columns:1fr 330px;gap:16px;align-items:stretch}
+.graph-panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column}
+.graph-bar{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.graph-bar .title{font-weight:800;font-family:"Bricolage Grotesque"}
+.graph-bar .spacer{flex:1}
+.gbtn{border:1px solid var(--line);background:var(--panel2);border-radius:9px;padding:6px 12px;font-weight:700;font-size:.88rem;min-width:38px}
+.gbtn:hover{border-color:var(--blue);color:var(--blue)}
+.legend{display:flex;gap:6px;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid var(--line)}
+.legend button{border:1px solid var(--line);background:transparent;border-radius:999px;padding:5px 12px;font-size:.82rem;font-weight:700;display:inline-flex;gap:7px;align-items:center}
+.legend button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.legend .sw{width:10px;height:10px;border-radius:3px}
+.graph-view{position:relative;height:560px;overflow:hidden;touch-action:none;cursor:grab;
+  background:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px}
+.graph-view:active{cursor:grabbing}
+.graph-world{position:absolute;left:0;top:0;width:1040px;height:640px;transform-origin:0 0}
+.graph-world svg{position:absolute;inset:0;width:1040px;height:640px;overflow:visible}
+.graph-world line{stroke:var(--line2);stroke-width:1.6}
+.graph-world line.hot{stroke:var(--amber);stroke-width:3}
+.node{position:absolute;transform:translate(-50%,-50%);border:1.5px solid var(--line2);background:var(--panel);border-radius:999px;
+  padding:8px 15px;font-weight:700;font-size:.9rem;white-space:nowrap;box-shadow:0 4px 14px rgba(11,27,48,.10);min-height:38px}
+.node:hover{border-color:var(--blue)}
+.node.center{background:var(--ink);color:var(--bg);border-color:var(--ink);font-size:1.02rem;padding:13px 22px;font-family:"Bricolage Grotesque"}
+.node.sel{border-color:var(--amber);box-shadow:0 0 0 3px var(--amber-soft)}
+.node.dim{opacity:.25}
+.node .cat-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:1px}
+.graph-hint{padding:10px 14px;color:var(--muted);font-size:.85rem;border-top:1px solid var(--line)}
+.node-detail{background:var(--panel);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:22px;display:flex;flex-direction:column;gap:12px}
+.node-detail h3{font-size:1.45rem}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 11px;font-size:.78rem;font-weight:700}
+.chip.blue{background:var(--blue-soft);color:var(--blue)} .chip.teal{background:var(--teal-soft);color:var(--teal)}
+.chip.amber{background:var(--amber-soft);color:var(--amber)} .chip.violet{background:var(--violet-soft);color:var(--violet)}
+.chip.rose{background:var(--rose-soft);color:var(--rose)}
+.node-detail p{color:var(--muted)}
+.conn-list{display:flex;flex-wrap:wrap;gap:7px}
+.conn-list button{border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:6px 12px;font-weight:600;font-size:.85rem}
+.conn-list button:hover{border-color:var(--blue);color:var(--blue)}
+.node-detail .grow{flex:1}
+@media(max-width:900px){.graph-shell{grid-template-columns:1fr}.graph-view{height:440px}.hero{grid-template-columns:1fr;padding-top:36px}}
+
+/* topics */
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+.search{flex:1;min-width:200px;display:flex;align-items:center;gap:9px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:0 14px}
+.search input{flex:1;border:0;background:transparent;color:var(--ink);font:inherit;padding:11px 0;outline:none;min-width:0}
+.filter-btn{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:8px 16px;font-weight:700;font-size:.9rem}
+.filter-btn[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.topic-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+@media(max-width:900px){.topic-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:580px){.topic-grid{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:10px;transition:border-color .15s,transform .15s}
+.card:hover{border-color:var(--line2);transform:translateY(-2px)}
+.card.done{border-color:var(--teal)}
+.card-top{display:flex;align-items:center;gap:8px}
+.card-top .time{margin-left:auto;color:var(--muted);font-size:.82rem;font-weight:600;font-family:"JetBrains Mono"}
+.card h3{font-size:1.22rem}
+.card .one{color:var(--muted);font-size:.95rem;flex:1}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-family:"JetBrains Mono";font-size:.72rem;font-weight:700;background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:2px 8px;color:var(--muted)}
+.card-actions{display:flex;gap:8px;margin-top:4px}
+.card-actions .open-btn{flex:1;background:var(--blue);color:#fff;border:0;border-radius:11px;font-weight:700;padding:11px}
+.card-actions .open-btn:hover{background:var(--ink)}
+.done-btn{border:1px solid var(--line2);background:transparent;border-radius:11px;font-weight:700;padding:11px 14px}
+.done-btn[aria-pressed="true"]{background:var(--teal-soft);border-color:var(--teal);color:var(--teal)}
+.empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:44px 20px;background:var(--panel);border:1px dashed var(--line2);border-radius:18px}
+
+/* case studies */
+.case-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.case-tab{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:10px 18px;font-weight:800;font-family:"Bricolage Grotesque"}
+.case-tab[aria-selected="true"]{background:var(--blue);border-color:var(--blue);color:#fff}
+.case-panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:24px}
+.case-panel h3{font-size:1.5rem;margin-bottom:6px}
+.case-panel .desc{color:var(--muted);max-width:46rem}
+.arch{display:flex;align-items:stretch;gap:0;flex-wrap:wrap;margin:24px 0 8px;row-gap:14px}
+.abox{border:1.5px solid var(--line2);background:var(--panel2);border-radius:14px;padding:12px 14px;min-width:128px;flex:1;text-align:center;transition:all .2s}
+.abox b{display:block;font-size:.95rem}
+.abox small{color:var(--muted);font-size:.78rem;line-height:1.35;display:block;margin-top:2px}
+.abox.lit{border-color:var(--amber);background:var(--amber-soft);transform:translateY(-3px)}
+.aarrow{display:grid;place-items:center;padding:0 5px;color:var(--line2);font-weight:800;font-size:1.1rem}
+.steps{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:8px}
+.steps li{display:flex;gap:12px;align-items:flex-start;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:11px 14px;cursor:pointer;text-align:left;width:100%;font:inherit;color:inherit}
+.steps li.lit{border-color:var(--amber)}
+.steps .n{flex:none;width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-family:"JetBrains Mono";font-size:.8rem;font-weight:700;margin-top:1px}
+.case-actions{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+
+/* videos */
+.video-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+@media(max-width:900px){.video-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){.video-grid{grid-template-columns:1fr}}
+.vcard{text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:0;overflow:hidden;display:flex;flex-direction:column}
+.vcard:hover{border-color:var(--blue)}
+.vthumb{height:118px;display:grid;place-items:center;position:relative;
+  background:linear-gradient(135deg,var(--blue-soft),var(--teal-soft))}
+.vthumb.alt{background:linear-gradient(135deg,var(--amber-soft),var(--rose-soft))}
+.vthumb.alt2{background:linear-gradient(135deg,var(--violet-soft),var(--blue-soft))}
+.play{width:52px;height:52px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center}
+.vthumb .vtopic{position:absolute;left:12px;top:12px}
+.vbody{padding:15px 16px 17px;display:flex;flex-direction:column;gap:5px}
+.vbody b{font-size:.99rem;line-height:1.35}
+.vbody span{color:var(--muted);font-size:.85rem}
+
+/* roadmap */
+.road{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+@media(max-width:900px){.road{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){.road{grid-template-columns:1fr}}
+.phase{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;position:relative}
+.phase .wk{font-family:"JetBrains Mono";font-size:.74rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--blue)}
+.phase h3{font-size:1.18rem;margin:7px 0 12px}
+.phase ul{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+.phase li button{width:100%;text-align:left;border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:9px 12px;font-weight:600;font-size:.9rem;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.phase li button:hover{border-color:var(--blue);color:var(--blue)}
+.phase li button .tick{color:var(--teal);font-weight:800}
+
+/* quiz */
+.quiz{background:var(--panel);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:26px}
+.quiz h3{font-size:1.35rem;margin-bottom:6px}
+.quiz .qmeta{color:var(--muted);font-size:.9rem;margin-bottom:18px}
+.qopts{display:grid;gap:9px;margin-top:16px}
+.qopt{text-align:left;border:1.5px solid var(--line);background:var(--panel2);border-radius:12px;padding:13px 16px;font-weight:600}
+.qopt:hover{border-color:var(--blue)}
+.qopt.right{border-color:var(--teal);background:var(--teal-soft)}
+.qopt.wrong{border-color:var(--rose);background:var(--rose-soft)}
+.qwhy{margin-top:14px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:13px 16px;color:var(--muted)}
+.qwhy b{color:var(--ink)}
+
+/* modal */
+.overlay{position:fixed;inset:0;background:rgba(4,12,24,.66);z-index:60;display:none;align-items:flex-end;justify-content:center;padding:0}
+.overlay.open{display:flex}
+.sheet{background:var(--bg);color:var(--ink);width:min(860px,100%);max-height:94dvh;overflow-y:auto;border-radius:22px 22px 0 0;padding:26px 26px calc(30px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+@media(min-width:760px){.overlay{align-items:center;padding:24px}.sheet{border-radius:22px}}
+.sheet-head{display:flex;align-items:flex-start;gap:14px}
+.sheet-head h2{font-size:clamp(1.6rem,4vw,2.2rem);flex:1}
+.xbtn{flex:none;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--panel);font-size:1.1rem;font-weight:700}
+.video-frame{aspect-ratio:16/9;background:#000;border-radius:16px;overflow:hidden;margin:18px 0 6px}
+.video-frame iframe{width:100%;height:100%;border:0;display:block}
+.video-cap{color:var(--muted);font-size:.86rem;margin-bottom:8px}
+.sheet h4{font-family:"Bricolage Grotesque";font-size:1.12rem;margin:24px 0 10px}
+.sheet .lead{color:var(--muted);font-size:1.02rem;margin-top:10px}
+.keypoints{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.keypoints li{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:11px 15px 11px 40px;position:relative}
+.keypoints li::before{content:"";position:absolute;left:15px;top:17px;width:10px;height:10px;border-radius:3px;background:var(--amber)}
+.flowline{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.flowline .fstep{background:var(--panel);border:1.5px solid var(--line2);border-radius:10px;padding:8px 13px;font-weight:700;font-size:.9rem}
+.flowline .arr{color:var(--muted);font-weight:800}
+.iq{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.iq .ans{margin-top:12px;color:var(--muted);display:none}
+.iq .ans.show{display:block}
+.sheet-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px}
+.sheet-actions .spacer{flex:1}
+
+/* v2: framework, calculator, practice, glossary */
+.skip{position:absolute;left:-9999px;top:0;background:var(--ink);color:var(--bg);padding:10px 16px;z-index:80;border-radius:0 0 12px 0;font-weight:700}
+.skip:focus{left:0}
+.bottom-nav{display:none}
+@media(max-width:760px){
+  body{padding-bottom:calc(64px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .bottom-nav{display:flex;position:fixed;left:0;right:0;top:auto;bottom:0;z-index:50;background:var(--nav);backdrop-filter:blur(14px);
+    border-top:1px solid var(--line);padding:6px 4px calc(6px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .bottom-nav a{flex:1;text-align:center;color:var(--muted);text-decoration:none;font-size:.72rem;font-weight:700;padding:7px 2px;border-radius:10px;line-height:1.25}
+  .bottom-nav a b{display:block;font-size:1.05rem;line-height:1.1}
+  .bottom-nav a:active{background:var(--panel2);color:var(--blue)}
+}
+.graph-search{display:flex;align-items:center;gap:8px;background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:0 10px;flex:1;min-width:150px;max-width:280px}
+.graph-search input{border:0;background:transparent;color:var(--ink);font:inherit;font-size:.9rem;padding:7px 0;outline:none;width:100%;min-width:0}
+.node .done-mark{color:var(--teal);font-weight:800;margin-left:6px}
+.bookmark-btn{border:1px solid var(--line2);background:transparent;border-radius:11px;font-weight:700;padding:11px 13px}
+.bookmark-btn[aria-pressed="true"]{background:var(--amber-soft);border-color:var(--amber);color:var(--amber)}
+.trade-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:580px){.trade-grid{grid-template-columns:1fr}}
+.trade{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:15px 16px}
+.trade b{display:block;margin-bottom:5px}
+.trade p{color:var(--muted);font-size:.94rem}
+.trade.use{border-top:4px solid var(--teal)} .trade.avoid{border-top:4px solid var(--rose)}
+.practice-box{background:var(--amber-soft);border:1px solid var(--amber);border-radius:14px;padding:15px 16px;color:var(--ink)}
+.practice-box p{color:var(--ink);opacity:.85}
+.frame-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:10px}
+@media(max-width:1000px){.frame-grid{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:640px){.frame-grid{grid-template-columns:repeat(2,1fr)}}
+.frame-step{text-align:left;background:var(--panel);border:1.5px solid var(--line);border-radius:16px;padding:15px 14px;display:flex;flex-direction:column;gap:6px;min-height:132px}
+.frame-step:hover{border-color:var(--blue)}
+.frame-step[aria-pressed="true"]{border-color:var(--amber);background:var(--amber-soft)}
+.frame-step .fn{font-family:"JetBrains Mono";font-weight:700;color:var(--blue);font-size:.8rem}
+.frame-step b{font-family:"Bricolage Grotesque";line-height:1.15}
+.frame-step span{color:var(--muted);font-size:.82rem;font-weight:600}
+.frame-detail{margin-top:14px;background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:22px}
+.frame-detail h3{font-size:1.3rem;margin-bottom:8px}
+.frame-detail p{color:var(--muted);max-width:52rem}
+.frame-detail .say{margin-top:14px;background:var(--code);color:var(--code-ink);border-radius:12px;padding:13px 15px;font-family:"JetBrains Mono";font-size:.85rem;overflow-x:auto}
+.calc-shell{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+@media(max-width:860px){.calc-shell{grid-template-columns:1fr}}
+.calc-card{background:var(--panel);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:22px}
+.calc-card h3{font-size:1.25rem;margin-bottom:14px}
+.field{margin-bottom:14px}
+.field label{display:flex;justify-content:space-between;gap:12px;font-weight:700;font-size:.92rem;margin-bottom:6px}
+.field label output{font-family:"JetBrains Mono";color:var(--blue);white-space:nowrap}
+.field input[type="range"]{width:100%;accent-color:var(--blue);min-height:2rem}
+.field .hint{color:var(--muted);font-size:.82rem}
+.preset-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.preset-row button{border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:7px 13px;font-weight:700;font-size:.86rem}
+.preset-row button:hover{border-color:var(--blue);color:var(--blue)}
+.result-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.result{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:14px}
+.result b{font-family:"Bricolage Grotesque";font-size:1.35rem;display:block;line-height:1.1;color:var(--blue)}
+.result span{color:var(--muted);font-size:.84rem;font-weight:600}
+.verdict{margin-top:14px;border-radius:14px;padding:15px 16px;background:var(--teal-soft);border:1px solid var(--teal)}
+.verdict b{display:block;margin-bottom:4px}.verdict p{font-size:.94rem;opacity:.88}
+.cheat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:16px}
+@media(max-width:900px){.cheat-grid{grid-template-columns:1fr}}
+.cheat{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:19px}
+.cheat h3{font-size:1.08rem;margin-bottom:12px}
+.cheat table{width:100%;border-collapse:collapse;font-size:.9rem}
+.cheat td{padding:7px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.cheat td:last-child{text-align:right;font-family:"JetBrains Mono";font-weight:700;white-space:nowrap;padding-left:10px}
+.cheat tr:last-child td{border-bottom:0}
+.practice-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+@media(max-width:860px){.practice-grid{grid-template-columns:1fr}}
+.flash-card{width:100%;text-align:left;background:var(--ink);color:var(--bg);border:0;border-radius:20px;padding:26px;min-height:230px;
+  display:flex;flex-direction:column;gap:12px;box-shadow:var(--shadow)}
+.flash-card .fcat{font-family:"JetBrains Mono";font-size:.76rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;opacity:.75}
+.flash-card .fq{font-family:"Bricolage Grotesque";font-size:1.45rem;font-weight:700;line-height:1.25}
+.flash-card .fa{font-size:.98rem;line-height:1.55;opacity:.92}
+.flash-card .ftap{margin-top:auto;font-size:.85rem;font-weight:700;opacity:.7}
+.flash-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:13px}
+.mock-timer{font-family:"JetBrains Mono";font-size:2.6rem;font-weight:700;line-height:1;color:var(--blue)}
+.mock-prompt{font-family:"Bricolage Grotesque";font-size:1.4rem;font-weight:800;line-height:1.25;margin:12px 0 8px}
+.check-list{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:8px}
+.check-list button{width:100%;text-align:left;border:1px solid var(--line);background:var(--panel2);border-radius:11px;padding:10px 13px;font-weight:600;display:flex;gap:10px;align-items:center}
+.check-list button .box{flex:none;width:22px;height:22px;border:2px solid var(--line2);border-radius:7px;display:grid;place-items:center;font-weight:800;color:transparent}
+.check-list button[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft)}
+.check-list button[aria-pressed="true"] .box{background:var(--teal);border-color:var(--teal);color:#fff}
+.qbar{height:9px;background:var(--line);border-radius:999px;overflow:hidden;margin-bottom:16px}
+.qbar i{display:block;height:100%;background:var(--teal);border-radius:999px;transition:width .3s}
+.gloss-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}
+@media(max-width:900px){.gloss-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.gloss-grid{grid-template-columns:1fr}}
+.gloss{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:16px}
+.gloss b{font-family:"Bricolage Grotesque"}
+.gloss p{color:var(--muted);font-size:.92rem;margin-top:5px}
+.res-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:860px){.res-grid{grid-template-columns:1fr}}
+.res-card{display:block;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;text-decoration:none;color:var(--ink)}
+.res-card:hover{border-color:var(--blue)}
+.res-card b{font-family:"Bricolage Grotesque"}
+.res-card p{color:var(--muted);font-size:.92rem;margin-top:5px}
+.res-card span{color:var(--blue);font-weight:700;font-size:.88rem;display:inline-block;margin-top:10px}
+.export-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;align-items:center}
+.export-row .note{color:var(--muted);font-size:.88rem}
+@media print{nav,.bottom-nav,.hero-cta,.graph-bar,.legend,.toolbar,.case-actions,.flash-actions{display:none!important}body{background:#fff}section{padding-top:22px}}
+
+footer{margin-top:64px;border-top:1px solid var(--line);padding:30px 0 calc(36px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.next-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:18px 0 26px}
+@media(max-width:760px){.next-grid{grid-template-columns:1fr}}
+.next-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
+.next-card b{font-family:"Bricolage Grotesque"}
+.next-card p{color:var(--muted);font-size:.92rem;margin-top:5px}
+.foot-note{color:var(--muted);font-size:.88rem}
+</style>
+</head>
+<body>
+
+<nav><div class="wrap nav-in">
+  <a class="brand" href="#top" aria-label="System Design home">
+    <svg width="30" height="30" viewBox="0 0 30 30" fill="none" aria-hidden="true">
+      <circle cx="15" cy="15" r="4" fill="var(--blue)"/><circle cx="5" cy="6" r="3" fill="var(--amber)"/>
+      <circle cx="25" cy="6" r="3" fill="var(--teal)"/><circle cx="5" cy="24" r="3" fill="var(--violet)"/><circle cx="25" cy="24" r="3" fill="var(--rose)"/>
+      <path d="M7 8l5 4M23 8l-5 4M7 22l5-4M23 22l-5-4" stroke="var(--line2)" stroke-width="1.6"/>
+    </svg>
+    System Design
+  </a>
+  <div class="nav-links">
+    <a href="#mindmap">Mind Map</a><a href="#topics">Topics</a><a href="#cases">Architecture</a>
+    <a href="#framework">Framework</a><a href="#calculator">Calculator</a><a href="#practice">Practice</a><a href="#quiz">Quiz</a>
+  </div>
+  <div class="progress-pill" title="Is session ki progress">
+    <span class="progress-ring" id="ring"><i id="ringNum">0</i></span><span id="progText">0/18 done</span>
+  </div>
+</div></nav>
+
+<main class="wrap" id="top">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div>
+      <p class="eyebrow">Padho · Dekho · Graph me samjho</p>
+      <h1>System Design,<br><span class="hl">graph me</span> <span class="hl2">samjho.</span></h1>
+      <p class="sub">Sirf notes padhne se architecture samajh nahi aata. Yahan har topic ek dusre se connected hai — node par click karo, video dekho, diagram follow karo, phir interview question try karo.</p>
+      <div class="hero-cta">
+        <a class="btn primary" href="#mindmap">Mind Map kholo ↓</a>
+        <button class="btn" id="startBtn" type="button">Pehla topic shuru karo</button>
+        <button class="btn" id="randomBtn" type="button">🎲 Random topic</button>
+      </div>
+      <div class="hero-stats">
+        <div><b>18</b><span>Topics</span></div>
+        <div><b>10</b><span>Videos</span></div>
+        <div><b>6</b><span>Case studies</span></div>
+        <div><b>27</b><span>Graph nodes</span></div>
+        <div><b>15</b><span>Quiz sawal</span></div>
+      </div>
+    </div>
+    <div class="flow-card" aria-label="Ek request ka safar">
+      <h3>Ek request ka safar</h3>
+      <p class="cap">Jab tum koi app kholte ho, peeche kuch aisa hota hai:</p>
+      <div class="flow">
+        <div class="frow"><div class="fbox">Client<small>Phone / Browser</small></div></div>
+        <div class="farrow"><span class="dot"></span></div>
+        <div class="frow"><div class="fbox amber">CDN<small>Paas wala cache</small></div><div class="fbox blue">Load Balancer<small>Traffic baant-ta hai</small></div></div>
+        <div class="farrow"><span class="dot"></span></div>
+        <div class="frow"><div class="fbox">Server 1</div><div class="fbox">Server 2</div><div class="fbox">Server 3</div></div>
+        <div class="farrow"><span class="dot"></span></div>
+        <div class="frow"><div class="fbox teal">Redis Cache<small>Fast memory</small></div><div class="fbox violet">Database<small>Asli data</small></div><div class="fbox">Queue<small>Background kaam</small></div></div>
+      </div>
+      <div class="flow-note">GET /feed → LB → Server 2 → Redis HIT → 12ms ✓</div>
+    </div>
+  </div>
+
+  <!-- MIND MAP -->
+  <section id="mindmap">
+    <div class="sec-head">
+      <div>
+        <p class="eyebrow">Interactive Mind Graph</p>
+        <h2>Sab topics, ek hi map par</h2>
+        <p class="desc">Kisi bhi node par click karo — uski explanation, usse jude topics aur pura lesson khul jayega. Map ko drag karke ghumao, zoom karke paas se dekho.</p>
+      </div>
+    </div>
+    <div class="graph-shell">
+      <div class="graph-panel">
+        <div class="graph-bar">
+          <span class="title">Mind Graph</span>
+          <label class="graph-search">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input id="graphSearch" type="search" placeholder="Node dhoondo — redis, kafka…" aria-label="Graph node search">
+          </label>
+          <span class="spacer"></span>
+          <button class="gbtn" id="zoomOut" type="button" aria-label="Zoom out">−</button>
+          <button class="gbtn" id="zoomIn" type="button" aria-label="Zoom in">+</button>
+          <button class="gbtn" id="zoomFit" type="button">Fit</button>
+        </div>
+        <div class="legend" id="legend" role="group" aria-label="Category filter"></div>
+        <div class="graph-view" id="graphView">
+          <div class="graph-world" id="graphWorld">
+            <svg id="graphSvg" viewBox="0 0 1040 640" aria-hidden="true"></svg>
+          </div>
+        </div>
+        <p class="graph-hint">Tip: category par click karke sirf woh branch highlight karo. Phone par map ko drag karo, do ungliyon se pinch karke zoom karo. ✓ wala node matlab woh lesson Done hai.</p>
+      </div>
+      <aside class="node-detail" id="nodeDetail" aria-live="polite"></aside>
+    </div>
+  </section>
+
+  <!-- TOPICS -->
+  <section id="topics">
+    <div class="sec-head">
+      <div>
+        <p class="eyebrow">Lessons</p>
+        <h2>Topic chuno, lesson kholo</h2>
+        <p class="desc">Har lesson me Hinglish notes, flow diagram, "kab use karo / kab nahi" aur ek interview question hai — 10 lessons me video bhi hai. Jo ho jaye use <b>Done</b> mark kar do, mushkil wala 🔖 bookmark kar lo.</p>
+      </div>
+    </div>
+    <div class="toolbar">
+      <label class="search">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="search" type="search" placeholder="Topic search karo — caching, kafka, sharding…" aria-label="Topic search">
+      </label>
+      <button class="filter-btn" data-level="All" aria-pressed="true" type="button">Sab</button>
+      <button class="filter-btn" data-level="Beginner" aria-pressed="false" type="button">Beginner</button>
+      <button class="filter-btn" data-level="Intermediate" aria-pressed="false" type="button">Intermediate</button>
+      <button class="filter-btn" data-level="Advanced" aria-pressed="false" type="button">Advanced</button>
+      <button class="filter-btn" id="bookmarkFilter" aria-pressed="false" type="button">🔖 Bookmarked</button>
+    </div>
+    <div class="topic-grid" id="topicGrid"></div>
+    <div class="export-row">
+      <button class="btn" id="exportBtn" type="button">⬇ Progress download karo</button>
+      <button class="btn" id="copyBtn" type="button">Progress copy karo</button>
+      <span class="note" id="exportNote">Progress is session ke liye hai — download karke apne paas save kar lo.</span>
+    </div>
+  </section>
+
+  <!-- CASE STUDIES -->
+  <section id="cases">
+    <div class="sec-head">
+      <div>
+        <p class="eyebrow">Real Architecture</p>
+        <h2>Asli systems kaise bante hain?</h2>
+        <p class="desc">Chhe classic interview designs — URL Shortener se Instagram Feed aur Rate Limiter tak. <b>Flow chalao</b> dabao aur dekho request ek-ek box se kaise guzarti hai — ya kisi step par click karo.</p>
+      </div>
+    </div>
+    <div class="case-tabs" id="caseTabs" role="tablist"></div>
+    <div class="case-panel" id="casePanel"></div>
+  </section>
+
+  <!-- VIDEOS -->
+  <section id="videos">
+    <div class="sec-head">
+      <div>
+        <p class="eyebrow">Video Library</p>
+        <h2>Dekh ke samjho</h2>
+        <p class="desc">10 topics ke chune hue videos. Card par click karo — video yahi page par chalega, lesson bhi saath khulega.</p>
+      </div>
+    </div>
+    <div class="video-grid" id="videoGrid"></div>
+  </section>
+
+  <!-- ROADMAP -->
+  <section id="roadmap">
+    <div class="sec-head">
+      <div>
+        <p class="eyebrow">Roadmap</p>
+        <h2>4 hafte, beginner se interview tak</h2>
+        <p class="desc">Order matter karta hai — pehle building blocks, phir data, phir asli systems. Kisi bhi topic par click karke seedha lesson kholo.</p>
+      </div>
+    </div>
+    <div class="road" id="road"></div>
+  </section>
+
+  <!-- FRAMEWORK -->
+  <section id="framework">
+    <div class="sec-head">
+      <div>
+        <p class="eyebrow">Interview Framework</p>
+        <h2>45 minute ka design, 7 steps me</h2>
+        <p class="desc">Har "Design X" sawal ka ek hi script hai. Ye order yaad kar lo — interview me kabhi atko ge nahi. Kisi step par click karo, detail aur bolne wali line milegi.</p>
+      </div>
+    </div>
+    <div class="frame-grid" id="frameGrid"></div>
+    <div class="frame-detail" id="frameDetail" aria-live="polite"></div>
+  </section>
+
+  <!-- CALCULATOR -->
+  <section id="calculator">
+    <div class="sec-head">
+      <div>
+        <p class="eyebrow">Capacity Estimation</p>
+        <h2>Numbers khud nikaalo</h2>
+        <p class="desc">Interview ka dusra step: QPS, storage aur bandwidth ka andaza. Slider ghumao — numbers aur design ka faisla saath-saath badlega. Yahi woh math hai jo "cache chahiye ya sharding?" decide karta hai.</p>
+      </div>
+    </div>
+    <div class="calc-shell">
+      <div class="calc-card">
+        <h3>Apne numbers daalo</h3>
+        <div class="preset-row">
+          <button type="button" data-preset="small">Chhoti app</button>
+          <button type="button" data-preset="url">URL Shortener</button>
+          <button type="button" data-preset="insta">Instagram jaisa</button>
+          <button type="button" data-preset="chat">Chat app</button>
+        </div>
+        <div class="field"><label>Daily active users (DAU) <output id="oDau"></output></label>
+          <input type="range" id="inDau" min="3" max="9" step="0.1" value="6" aria-label="Daily active users, log scale"></div>
+        <div class="field"><label>Har user ke actions / din <output id="oAct"></output></label>
+          <input type="range" id="inAct" min="1" max="200" step="1" value="20" aria-label="Actions per user per day"></div>
+        <div class="field"><label>Read : Write ratio <output id="oRatio"></output></label>
+          <input type="range" id="inRatio" min="1" max="100" step="1" value="10" aria-label="Read write ratio">
+          <p class="hint">Social feed ~100:1, chat ~1:1, URL shortener ~100:1</p></div>
+        <div class="field"><label>Ek record ka size <output id="oSize"></output></label>
+          <input type="range" id="inSize" min="0.1" max="2000" step="0.1" value="1" aria-label="Record size in KB">
+          <p class="hint">Text post ~1 KB, photo ~300 KB, 1 min video ~40,000 KB</p></div>
+        <div class="field"><label>Data kitne saal rakhein <output id="oYears"></output></label>
+          <input type="range" id="inYears" min="1" max="10" step="1" value="5" aria-label="Retention years"></div>
+      </div>
+      <div class="calc-card">
+        <h3>Andaza ye raha</h3>
+        <div class="result-grid" id="calcResults"></div>
+        <div class="verdict" id="calcVerdict"></div>
+        <p class="hint" style="color:var(--muted);font-size:.85rem;margin-top:12px">Formula: QPS = DAU × actions ÷ 86,400 · Peak ≈ 3× average · Storage = writes × size × samay × 3 (replication). Interview me exact number nahi, order-of-magnitude chahiye.</p>
+      </div>
+    </div>
+    <div class="cheat-grid">
+      <div class="cheat"><h3>Latency ke numbers</h3><table>
+        <tr><td>RAM (memory) read</td><td>~100 ns</td></tr>
+        <tr><td>SSD random read</td><td>~100 µs</td></tr>
+        <tr><td>Same datacenter round-trip</td><td>~0.5 ms</td></tr>
+        <tr><td>HDD seek</td><td>~10 ms</td></tr>
+        <tr><td>Cross-continent round-trip</td><td>~150 ms</td></tr>
+        <tr><td>Redis ek node</td><td>~100k ops/s</td></tr>
+        <tr><td>SQL ek node</td><td>~1k–10k QPS</td></tr>
+      </table></div>
+      <div class="cheat"><h3>Availability ke "nines"</h3><table>
+        <tr><td>99% (2 nines)</td><td>3.65 din / saal down</td></tr>
+        <tr><td>99.9% (3 nines)</td><td>8.8 ghante / saal</td></tr>
+        <tr><td>99.99% (4 nines)</td><td>52 minute / saal</td></tr>
+        <tr><td>99.999% (5 nines)</td><td>5.3 minute / saal</td></tr>
+        <tr><td>1 din ke seconds</td><td>86,400 ≈ 10⁵</td></tr>
+        <tr><td>10 lakh / din</td><td>≈ 12 QPS</td></tr>
+        <tr><td>1 arab / din</td><td>≈ 12,000 QPS</td></tr>
+      </table></div>
+      <div class="cheat"><h3>Size ke andaze</h3><table>
+        <tr><td>Ek character</td><td>1 byte</td></tr>
+        <tr><td>ID / timestamp</td><td>8 bytes</td></tr>
+        <tr><td>UUID</td><td>16 bytes</td></tr>
+        <tr><td>Chat message / post</td><td>~0.1–1 KB</td></tr>
+        <tr><td>Compressed photo</td><td>~200 KB–2 MB</td></tr>
+        <tr><td>1 min 1080p video</td><td>~30–60 MB</td></tr>
+        <tr><td>2¹⁰ / 2²⁰ / 2³⁰ / 2⁴⁰</td><td>KB / MB / GB / TB</td></tr>
+      </table></div>
+    </div>
+  </section>
+
+  <!-- PRACTICE -->
+  <section id="practice">
+    <div class="sec-head">
+      <div>
+        <p class="eyebrow">Revision + Mock</p>
+        <h2>Padha hua pakka karo</h2>
+        <p class="desc">Flashcards se interview sawal revise karo, aur mock mode me timer ke saath asli design sawal practice karo — bol-bol kar, jaise interview me karte hain.</p>
+      </div>
+    </div>
+    <div class="practice-grid">
+      <div>
+        <button class="flash-card" id="flashCard" type="button" aria-label="Flashcard, jawab dekhne ke liye click karo"></button>
+        <div class="flash-actions">
+          <button class="btn" id="flashKnow" type="button">✓ Aata hai</button>
+          <button class="btn" id="flashAgain" type="button">↻ Phir se dikhao</button>
+          <button class="btn" id="flashShuffle" type="button">Shuffle</button>
+          <span class="note" id="flashScore" style="align-self:center;color:var(--muted);font-weight:700;font-size:.9rem"></span>
+        </div>
+      </div>
+      <div class="calc-card">
+        <h3>Mock interview</h3>
+        <p class="mock-prompt" id="mockPrompt">Sawal lene ke liye neeche wala button dabao.</p>
+        <p style="color:var(--muted);font-size:.92rem" id="mockHint">45 minute ka timer chalega. Framework ke 7 steps ek-ek karke tick karte jao.</p>
+        <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:16px">
+          <span class="mock-timer" id="mockTimer">45:00</span>
+          <button class="btn primary" id="mockNew" type="button">Naya sawal do</button>
+          <button class="btn" id="mockToggle" type="button">Timer chalao</button>
+          <button class="btn" id="mockReset" type="button">Reset</button>
+        </div>
+        <ul class="check-list" id="mockChecks"></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- QUIZ -->
+  <section id="quiz">
+    <div class="sec-head">
+      <div>
+        <p class="eyebrow">Khud ko test karo</p>
+        <h2>15 sawal, turant jawab</h2>
+      </div>
+    </div>
+    <div class="quiz" id="quizBox"></div>
+  </section>
+
+  <!-- GLOSSARY -->
+  <section id="glossary">
+    <div class="sec-head">
+      <div>
+        <p class="eyebrow">Shabdawali</p>
+        <h2>Glossary — shabd, seedhi bhasha me</h2>
+        <p class="desc">Interview me ye shabd baar-baar aayenge. Search karke turant matlab dekho.</p>
+      </div>
+    </div>
+    <div class="toolbar">
+      <label class="search">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="glossSearch" type="search" placeholder="Shabd search karo — latency, idempotent, shard…" aria-label="Glossary search">
+      </label>
+    </div>
+    <div class="gloss-grid" id="glossGrid"></div>
+  </section>
+
+  <!-- RESOURCES -->
+  <section id="resources">
+    <div class="sec-head">
+      <div>
+        <p class="eyebrow">Aur gehra padho</p>
+        <h2>Trusted free resources</h2>
+        <p class="desc">Ye site shuruaat hai. In jagahon par wahi topics aur gehraai se milenge — sab free me shuru ho jate hain.</p>
+      </div>
+    </div>
+    <div class="res-grid">
+      <a class="res-card" href="https://blog.syntaxdrop.com/2024/12/best-resources-to-lean-system-design.html" target="_blank" rel="noopener"><b>Best System Design Resources</b><p>System Design Primer, roadmap.sh, ByteByteGo, Gaurav Sen — kaun sa resource kis ke liye best hai, ek jagah compare kiya gaya hai.</p><span>Padho →</span></a>
+      <a class="res-card" href="https://stack-labs.dev/learn/system-design/how-to-approach" target="_blank" rel="noopener"><b>Design Problem Kaise Approach Karein</b><p>Upar wala 7-step framework detail me — har step me kya bolna hai, board par kya likhna hai, kitna time dena hai.</p><span>Padho →</span></a>
+      <a class="res-card" href="https://engineering-playbook.vercel.app/system-design/capacity-estimation-cheatsheet" target="_blank" rel="noopener"><b>Capacity Estimation Cheatsheet</b><p>Latency, throughput aur size ke woh numbers jo interview me munh-zabaani aane chahiye.</p><span>Padho →</span></a>
+      <a class="res-card" href="https://neelmishra.github.io/blog/hld/resources/index.html" target="_blank" rel="noopener"><b>Complete Resource List</b><p>Roadmap, books, papers, practice problems aur week-by-week study plan — ek lambi, kaam ki list.</p><span>Padho →</span></a>
+      <a class="res-card" href="https://gadirlabs.io/blog/four-system-design-resources" target="_blank" rel="noopener"><b>4 Resources, Trade-offs Samajhne Ke Liye</b><p>NeetCode, ByteByteGo 101, roadmap.sh aur Primer — chaaron free, chaaron ka alag fayda.</p><span>Padho →</span></a>
+      <a class="res-card" href="https://hub.gazar.dev/cheatsheets/estimation/" target="_blank" rel="noopener"><b>Estimation Cheat Sheet</b><p>Paanch formulas, availability table aur teen classic problems ke poore hisaab.</p><span>Padho →</span></a>
+    </div>
+  </section>
+
+  <footer>
+    <p class="eyebrow">Iske baad kya?</p>
+    <h2 style="font-size:1.6rem;margin-top:8px">Agla version — backend ke saath</h2>
+    <div class="next-grid">
+      <div class="next-card"><b>Login + saved progress</b><p>FastAPI backend ke saath account, taaki Done wale topics, bookmarks aur quiz score har device par bache rahein. Abhi ke liye progress download kar sakte ho.</p></div>
+      <div class="next-card"><b>Apne notes</b><p>Har topic par apni Hinglish notes likho aur revision list banao — bookmarks is version me aa gaye hain.</p></div>
+      <div class="next-card"><b>Aur case studies + LLD</b><p>Uber, Netflix, Dropbox ke diagrams, aur Low-Level Design (classes, design patterns) ka alag section.</p></div>
+    </div>
+    <p class="foot-note">Videos unke original creators ke hain (ByteByteGo aur dusre channels) — yahan sirf seekhne ke liye embed kiye gaye hain.</p>
+  </footer>
+</main>
+
+<nav class="bottom-nav" aria-label="Mobile navigation">
+  <a href="#mindmap"><b>🕸</b>Map</a>
+  <a href="#topics"><b>▦</b>Topics</a>
+  <a href="#cases"><b>⬡</b>Designs</a>
+  <a href="#calculator"><b>∑</b>Numbers</a>
+  <a href="#practice"><b>◐</b>Practice</a>
+  <a href="#quiz"><b>?</b>Quiz</a>
+</nav>
+
+<!-- TOPIC MODAL -->
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+  <div class="sheet" id="sheet"></div>
+</div>
+
+<script>
+/* ============ DATA ============ */
+var CATS = {
+  traffic:{label:"Traffic & Scale", color:"#1d5fd6", chip:"blue"},
+  speed:{label:"Speed & Cache", color:"#0b7a6e", chip:"teal"},
+  data:{label:"Data & Storage", color:"#6d28d9", chip:"violet"},
+  async:{label:"Async & Real-time", color:"#b45309", chip:"amber"},
+  design:{label:"Design Practice", color:"#be123c", chip:"rose"}
+};
+
+var TOPICS = [
+ {id:"scalability", title:"Scalability Basics", level:"Beginner", mins:10, cat:"traffic",
+  one:"Ek server se lakhon users tak — system ko bada karne ki soch yahi se shuru hoti hai.",
+  tags:["horizontal scaling","stateless","bottleneck"],
+  video:{id:"EWS_CIxttVw", title:"Scalability Simply Explained in 10 Minutes", by:"ByteByteGo"},
+  lead:"Scalable matlab: zyada users aaye toh bas zyada machines jod do, system slow na ho aur cost bhi control me rahe. Vertical scaling matlab ek hi machine ko bada karna (zyada RAM/CPU) — ek limit ke baad mehenga aur risky. Horizontal scaling matlab zyada machines jodna — yahi asli game hai.",
+  points:["Server ko stateless rakho — session data server ki memory me nahi, Redis/DB me. Tabhi koi bhi server kisi bhi request ko handle kar sakta hai.",
+          "Bottleneck aksar database hota hai, app server nahi. Pehle wahi check karo.",
+          "Har cheez scale mat karo — pehle measure karo ki slow kahan ho raha hai."],
+  flow:["1 Server","DB alag karo","Load Balancer","Cache jodo","DB replicas","Sharding"],
+  iq:"Tumhari app 1,000 users par theek chalti hai, 1 lakh par slow ho jati hai. Pehle kya check karoge?",
+  ans:"Pehle bottleneck dhoondo: CPU, memory, DB queries, ya network? Aksar slow DB queries ya missing index culprit hote hain. Phir order ye rakho — query optimize → cache → read replicas → app servers badhao → last me sharding. Bina measure kiye scale karna paisa barbaad karna hai."},
+
+ {id:"load-balancer", title:"Load Balancer", level:"Beginner", mins:8, cat:"traffic",
+  one:"Traffic ka traffic-police — har request ko sahi, khaali server tak bhejta hai.",
+  tags:["round robin","health check","L4 vs L7"],
+  video:{id:"E4fzxVMOav4", title:"Load Balancer vs API Gateway", by:"ByteByteGo"},
+  lead:"Jab ek server par saara load padta hai toh woh gir jata hai. Load balancer beech me khada hokar requests ko kai servers me baant deta hai. Ek server down ho jaye toh traffic baaki servers par chala jata hai — user ko pata bhi nahi chalta.",
+  points:["Round Robin: bari-bari har server ko. Least Connections: jiske paas sabse kam kaam, use bhejo.",
+          "Health checks: LB har kuch second me poochta hai 'zinda ho?' — jawab na mile toh server pool se bahar.",
+          "L4 balancer IP/port dekhta hai (fast), L7 URL/headers dekhta hai (smart routing, jaise /api alag server par)."],
+  flow:["Client","Load Balancer","Server 1 / 2 / 3","Response wapas"],
+  iq:"Load balancer khud single point of failure nahi hai kya?",
+  ans:"Hota hai — isliye production me LB ki bhi jodi (active-passive pair) hoti hai, aur DNS/anycast se traffic dono tak jata hai. Ek LB gire toh dusra turant sambhal leta hai."},
+
+ {id:"caching", title:"Caching & Redis", level:"Beginner", mins:9, cat:"speed",
+  one:"Baar-baar manga gaya data paas rakh lo — database ko har baar pareshan mat karo.",
+  tags:["Redis","TTL","cache-aside","LRU"],
+  video:{id:"dGAgxozNWFE", title:"Cache Systems Every Developer Should Know", by:"ByteByteGo"},
+  lead:"Cache ek tez, chhoti memory hai jahan popular data rakha jata hai. Pehli baar data DB se aata hai aur cache me save ho jata hai; agli baar seedha cache se — milliseconds me. Redis iske liye sabse popular tool hai kyunki woh RAM me rehta hai.",
+  points:["Cache-aside pattern: pehle cache dekho → miss ho toh DB se lao → cache me daal do.",
+          "TTL (time-to-live): data kitni der fresh mana jaye. Zyada TTL = tez lekin purana data; kam TTL = fresh lekin DB par load.",
+          "Cache invalidation sabse mushkil hissa hai — data badle toh cache bhi update/delete karna padta hai.",
+          "LRU eviction: cache full ho toh sabse purana unused data bahar."],
+  flow:["Request","Redis dekho","HIT → turant jawab","MISS → DB → cache me save"],
+  iq:"Cache me purana (stale) data dikh raha hai. Kya karoge?",
+  ans:"Teen raaste: TTL chhota karo, data update hote hi cache key delete karo (write par invalidate), ya write-through use karo jahan cache aur DB saath update hote hain. Sahi choice is par hai ki purana data kitna chal sakta hai — price ke liye bilkul nahi, view-count ke liye chalega."},
+
+ {id:"cdn", title:"CDN", level:"Beginner", mins:7, cat:"speed",
+  one:"Duniya bhar me chhoti dukaanen — user ko data uske sheher se hi mil jata hai.",
+  tags:["edge server","origin","static content"],
+  video:{id:"RI9np1LWzqw", title:"How a CDN Works", by:"ByteByteGo"},
+  lead:"Agar tumhara server Mumbai me hai aur user London me, toh har photo/video ko aadhi duniya ghum kar aana padega. CDN (Content Delivery Network) tumhare content ki copies duniya bhar ke edge servers par rakh deta hai — user ko sabse paas wale server se data milta hai.",
+  points:["CDN static content ke liye best hai: images, CSS/JS, videos.",
+          "Cache miss par edge server origin (tumhare asli server) se file laakar apne paas rakh leta hai.",
+          "YouTube/Netflix ka raaz yahi hai — video tumhare sheher ke paas wale server se stream hota hai."],
+  flow:["User (London)","Paas wala Edge","Cache HIT → video","MISS → Origin server"],
+  iq:"CDN par purani image dikh rahi hai, nayi upload kar di thi. Fix?",
+  ans:"File ka naam badal do (photo-v2.jpg ya hash wala naam) — naya URL matlab naya cache. Ya CDN ko purge/invalidate request bhejo. Isliye production me assets ke naam me version/hash hota hai."},
+
+ {id:"databases", title:"SQL vs NoSQL", level:"Intermediate", mins:12, cat:"data",
+  one:"Data kahan rakhein — table wali almari (SQL) ya flexible dabbe (NoSQL)?",
+  tags:["PostgreSQL","MongoDB","indexing","ACID"],
+  video:{id:"MiZRobfVq7Y", title:"Databases & Storage for System Design, Explained Simply", by:"YouTube"},
+  lead:"SQL (PostgreSQL/MySQL) data ko tables me rakhta hai, relations aur transactions (ACID) ke saath — paisa, orders, users ke liye perfect. NoSQL (MongoDB, Cassandra, DynamoDB) flexible hai aur aasani se kai machines par fail jata hai — chats, feeds, logs ke liye badhiya.",
+  points:["Index kitab ke peeche wale index jaisa hai — bina index ke DB poori table padhta hai.",
+          "Pehle SQL se shuru karo; NoSQL tab jab scale ya data ki shape majboor kare.",
+          "ACID chahiye (banking) toh SQL. Speed aur scale chahiye, thodi der purana data chalega, toh NoSQL."],
+  flow:["Data ki shape dekho","Relations zyada? → SQL","Scale zyada? → NoSQL","Index lagao"],
+  iq:"Instagram ke posts ke liye SQL ya NoSQL?",
+  ans:"Dono ka mix asal jawab hai: users/relations ke liye SQL jaisi consistency, posts/feed ke liye NoSQL jaisa scale. Interview me ek naam lene se zyada zaroori hai wajah batana — read/write pattern, consistency ki zaroorat, aur scale."},
+
+ {id:"replication", title:"Database Replication", level:"Intermediate", mins:10, cat:"data",
+  one:"Database ki photocopies — ek gire toh dusri sambhal le, reads bhi bant jayein.",
+  tags:["primary-replica","failover","replication lag"],
+  video:{id:"NH-xp31R1Oo", title:"Database Scaling: Sharding, Partitioning & Consistent Hashing", by:"YouTube"},
+  lead:"Replication matlab database ki copies dusri machines par rakhna. Ek primary hota hai jahan writes hote hain, replicas usi ki copy banate rehte hain aur reads sambhalte hain. Primary gir jaye toh ek replica primary ban jata hai (failover).",
+  points:["Reads replicas se, writes primary par — read-heavy apps ke liye perfect.",
+          "Replication lag: replica kuch milliseconds peeche ho sakta hai — user ko apna hi update turant na dikhe, ye ho sakta hai.",
+          "Replication se write capacity nahi badhti — uske liye sharding chahiye."],
+  flow:["Write → Primary","Copy → Replica 1, 2","Reads → Replicas","Primary down → Failover"],
+  iq:"User ne profile photo badli, refresh par purani dikhi. Kyun?",
+  ans:"Replication lag — write primary par gaya, lekin read us replica se aaya jahan copy abhi pahunchi nahi thi. Fix: apna data padhte waqt primary se padho (read-your-writes), ya kuch der ke liye user ko primary par bhejo."},
+
+ {id:"sharding", title:"Sharding & Consistent Hashing", level:"Advanced", mins:14, cat:"data",
+  one:"Ek badi almari ki jagah kai chhoti almariyan — data ko tukdon me baant do.",
+  tags:["shard key","hash ring","hot partition"],
+  video:{id:"fXLZGJ1stXI", title:"How Databases Split Data: Sharding, Consistent Hashing and Hot Keys", by:"YouTube"},
+  lead:"Jab data ek machine me samaaye hi na, toh use tukdon (shards) me baant kar alag machines par rakhte hain. Kaun sa data kahan jayega, ye shard key decide karta hai. Consistent hashing ek smart tareeka hai jisme naya server judne par sirf thoda sa data idhar-udhar hota hai, poora nahi.",
+  points:["Shard key galat chuna toh ek shard par saara load (hot partition) — jaise celebrity ka account.",
+          "Hash(key) mod N simple hai, lekin N badalte hi lagbhag saara data move karna padta hai.",
+          "Consistent hashing ring par server judne se sirf ~1/N data move hota hai.",
+          "Sharding last option hai — complexity bahut badh jati hai (joins, transactions mushkil)."],
+  flow:["User ID","Hash karo","Ring par server chuno","Us shard se data"],
+  iq:"Sharding kab karni chahiye, kab nahi?",
+  ans:"Jab ek machine ki storage/write limit sach me aa jaye aur caching + replicas se kaam na bane. Usse pehle sharding karna matlab bina zaroorat complexity kharidna — cross-shard queries aur transactions dard ban jate hain."},
+
+ {id:"queues", title:"Message Queues & Kafka", level:"Intermediate", mins:11, cat:"async",
+  one:"Kaam ko line me lagao — user ko wait mat karao, peeche aaram se ho jayega.",
+  tags:["Kafka","producer-consumer","async","DLQ"],
+  video:{id:"FtgiBfgzhPo", title:"What Is Kafka? Producers, Consumers, Topics & Partitions", by:"YouTube"},
+  lead:"Order place hote hi email, SMS, invoice — sab turant karne jaoge toh user wait karta rahega. Queue me kaam daal do, user ko 'ho gaya' bol do, aur background workers ek-ek karke kaam nipta denge. Kafka isi kaam ka sabse bada khiladi hai — woh messages ko ek log ki tarah sambhal kar rakhta hai.",
+  points:["Producer message daalta hai, consumer uthakar process karta hai — dono ek dusre ko nahi jaante.",
+          "Traffic spike aaye toh queue shock-absorber ka kaam karti hai.",
+          "Fail hua message retry hota hai; baar-baar fail ho toh Dead Letter Queue (DLQ) me jata hai.",
+          "Kafka me message padhne ke baad bhi rehta hai — dobara process (replay) kar sakte ho."],
+  flow:["Order aaya","Queue me event","Email worker","SMS worker","Invoice worker"],
+  iq:"Queue wala kaam do baar ho gaya — email do baar chala gaya. Rokoge kaise?",
+  ans:"Idempotency: har kaam ko ek unique ID do, worker pehle check kare 'ye ID ho chuka hai?' — ho chuka ho toh skip. Distributed systems me 'exactly once' mushkil hai, isliye 'at-least-once + idempotent' hi practical jawab hai."},
+
+ {id:"cap", title:"CAP Theorem", level:"Intermediate", mins:10, cat:"data",
+  one:"Network toote toh ek chunna padega — sahi data ya chalta system. Dono nahi.",
+  tags:["consistency","availability","partition","CP vs AP"],
+  video:{id:"E4UL0kLvvYM", title:"CAP Theorem Explained: Consistency, Availability, Partition Tolerance", by:"YouTube"},
+  lead:"CAP kehta hai distributed system me teen me se do hi mil sakte hain: Consistency (sabko ek jaisa data), Availability (har request ka jawab), Partition Tolerance (network tootne par bhi chalna). Network tootna toh hoga hi, isliye asli choice hai: CP ya AP.",
+  points:["CP (banking): galat data dene se achha hai error de do.",
+          "AP (social feed): purana data chalega, lekin app band nahi honi chahiye.",
+          "Choice poore system ki nahi, har feature ki hoti hai — chat me message AP, payment CP."],
+  flow:["Network toota","CP: jawab roko, data sahi","AP: jawab do, data baad me milega"],
+  iq:"WhatsApp CP hai ya AP?",
+  ans:"Zyadatar AP taraf: message bhej diya toh 'sent' dikh jata hai, dusre tak pahunchne me der ho sakti hai — availability pehle. Lekin kuch hisse (jaise account/security) consistency maangte hain. Interview me yahi nuance bolna strong jawab hai."},
+
+ {id:"api-gateway", title:"API Gateway & Rate Limiting", level:"Intermediate", mins:9, cat:"traffic",
+  one:"Darwaze par chowkidar — kaun andar aayega, kitni baar aayega, sab yahi decide karta hai.",
+  tags:["auth","rate limit","token bucket","routing"],
+  video:{id:"E4fzxVMOav4", title:"Load Balancer vs API Gateway", by:"ByteByteGo"},
+  lead:"API Gateway saari requests ka ek hi darwaza hai: login check, rate limiting, aur sahi service tak routing — sab yahi hota hai. Load balancer sirf traffic baant-ta hai, gateway niyam lagata hai. Rate limiting ek user ko hadd se zyada requests karne se rokti hai.",
+  points:["Token bucket: har user ke paas tokens hote hain, har request ek token khaati hai, tokens dheere-dheere bharte hain.",
+          "Limit paar ho toh 429 Too Many Requests jawab milta hai.",
+          "Auth gateway par karne se har service ko alag se login check nahi karna padta."],
+  flow:["Request","Gateway: auth + limit","Sahi service","Response"],
+  iq:"Rate limiter kahan rakhen — har server par ya ek jagah?",
+  ans:"Ek jagah (gateway + Redis counter) taaki saare servers milkar ek hi limit gin sakein. Har server apna counter rakhe toh user server badal-badal kar limit tod dega. Redis me counter atomic increment se badhta hai."},
+
+ {id:"microservices", title:"Monolith vs Microservices", level:"Advanced", mins:10, cat:"design",
+  one:"Ek badi dukaan ya kai chhoti dukaanen? Dono ke fayde, dono ke dard.",
+  tags:["monolith","services","API","deployment"],
+  video:null,
+  lead:"Monolith matlab poori app ek hi codebase me — shuru karne ke liye simple aur tez. Microservices matlab app ko chhoti-chhoti independent services me todna (users, orders, payments alag) — badi teams ke liye achha, lekin network calls, debugging aur deployment sab mushkil ho jata hai.",
+  points:["Chhoti team + naya product = monolith. Pehle product banao, architecture baad me.",
+          "Microservices tab jab teams badi hon aur alag hisse alag speed se badhne hon.",
+          "Services ke beech baat API/queue se hoti hai — ek service gire toh baaki chalte rehte hain, agar design sahi ho."],
+  flow:["Monolith se shuru","Dard wala hissa alag karo","Service banao","Dheere-dheere todo"],
+  iq:"Startup ke pehle din se microservices bana lein?",
+  ans:"Nahi. Pehle monolith se product validate karo. Microservices ki complexity (deployment, monitoring, distributed transactions) tabhi worth hai jab team aur scale usse maange. Netflix bhi monolith se hi shuru hua tha."},
+
+ {id:"url-shortener", title:"Design: URL Shortener", level:"Intermediate", mins:15, cat:"design",
+  one:"bit.ly jaisa system — chhota link banao, click par asli jagah bhej do. Pehla interview design.",
+  tags:["base62","redirect","read-heavy","301 vs 302"],
+  video:{id:"-vQjsMog6uQ", title:"Design a URL Shortener — System Design Interview", by:"The Hot Path"},
+  lead:"URL shortener read-heavy system hai: link banta ek baar hai, click hota hai sau baar. Isliye design ka dil hai tez redirect — cache se jawab, DB sirf backup. Short code banane ke liye counter ko Base62 me badalna sabse saaf tareeka hai: har link ko ek unique number, number ko chhote code me encode kar do.",
+  points:["7 characters ka Base62 code = 3.5 trillion combinations — kabhi khatm nahi honge.",
+          "301 redirect browser yaad rakh leta hai (tez, lekin clicks gin nahi sakte); 302 har baar server se poochta hai (analytics ke liye).",
+          "Popular links Redis me rakho — zyadatar redirects DB tak jayenge hi nahi."],
+  flow:["Long URL","Code banao (Base62)","DB + Cache me save","Click → Cache → Redirect"],
+  iq:"Do log ek hi samay par same custom link (bit.ly/pratham) maang lein toh?",
+  ans:"Database me unique constraint lagao — jo pehle insert karega woh jeetega, dusre ko error milega aur woh dusra naam chunega. 'Pehle check karo phir likho' race condition me fail hota hai; constraint hi asli suraksha hai."},
+
+ {id:"dns-http", title:"DNS & HTTP Basics", level:"Beginner", mins:8, cat:"traffic",
+  one:"Browser me naam type karne se page khulne tak — pehle kadam yahi hain.",
+  tags:["DNS","TCP","HTTPS","status codes"],
+  video:null,
+  lead:"DNS internet ki phone-book hai: naam (example.com) ko number (IP address) me badalta hai. Phir browser server se TCP connection banata hai, HTTPS me surakshit haath milata hai (TLS handshake), aur HTTP request bhejta hai. Har design ki pehli line yahi hoti hai — client se server tak ka safar.",
+  points:["DNS jawab cache hota hai (TTL ke saath) — isliye har baar phone-book nahi khulti. DNS badalne par purana jawab kuch der chalta rehta hai.",
+          "Status codes yaad rakho: 200 OK, 301/302 redirect, 400 galat request, 401 login chahiye, 404 nahi mila, 429 zyada requests, 500 server ki galti.",
+          "HTTP stateless hai — har request alag. 'Login yaad rakhna' cookies/tokens se hota hai, protocol khud kuch yaad nahi rakhta.",
+          "Ek page ke liye kai requests jati hain (HTML, CSS, JS, images) — isliye CDN aur caching itne kaam ke hain."],
+  flow:["Naam type kiya","DNS se IP mila","TCP + TLS connection","HTTP request","Response + page"],
+  iq:"User bolta hai 'site nahi khul rahi', lekin server bilkul theek hai. Kahan-kahan galti ho sakti hai?",
+  ans:"DNS galat/purana jawab de raha ho, CDN par purana version atka ho, load balancer health check fail kar raha ho, ya TLS certificate expire ho gaya ho. Design me har kadam ek failure point hai — interview me ye list bolna hi strong jawab hai."},
+
+ {id:"estimation", title:"Capacity Estimation", level:"Intermediate", mins:10, cat:"design",
+  one:"Kitne users, kitna data, kitne server — kagaz par hisaab lagana seekho.",
+  tags:["QPS","storage","bandwidth","back-of-envelope"],
+  video:null,
+  lead:"Design se pehle numbers: roz kitne users, har user kitne actions, data kitna bada. Ek din me 86,400 seconds hote hain (≈10⁵) — toh 10 lakh requests/din ≈ 12 QPS. Ye chhota sa hisaab decide karta hai ki ek server chalega, cache chahiye, ya sharding tak jana padega. Neeche Calculator section me khud try karo.",
+  points:["QPS = DAU × actions per user ÷ 86,400. Peak QPS average ka 2–3 guna rakho.",
+          "Storage = writes × record size × samay × replication (aam taur par ×3).",
+          "Bandwidth = QPS × payload size. Photo/video wale systems me yahi sabse bada kharcha hai.",
+          "Read:write ratio poochna mat bhoolo — 100:1 hai toh cache/replica, 1:1 hai toh write path mazboot karo.",
+          "Exact number nahi chahiye, order-of-magnitude chahiye: 12 QPS aur 12,000 QPS ke design bilkul alag hain."],
+  flow:["DAU assume karo","QPS nikaalo","Storage + bandwidth","Bottleneck pehchano","Design decide karo"],
+  iq:"1 crore DAU, har user roz 10 posts dekhta hai. Read QPS kitna?",
+  ans:"1 crore × 10 = 10 crore reads/din. ÷ 86,400 ≈ 1,157 QPS average, peak ~3,500 QPS. Ek SQL node aaram se itna nahi dega — cache aur read replicas lagenge. Yahi hisaab interview me bolna hai, assumptions ke saath."},
+
+ {id:"availability", title:"Availability & Reliability", level:"Intermediate", mins:10, cat:"traffic",
+  one:"System kitni der chalta rahe — 'nines' ki bhasha aur girne par sambhalna.",
+  tags:["99.9%","SLA","failover","redundancy","SPOF"],
+  video:null,
+  lead:"Availability matlab system kitne percent samay kaam karta hai. 99.9% sunne me badhiya lagta hai, lekin matlab hai saal me ~8.8 ghante down. Har extra 'nine' mehenga padta hai — isliye pehle tay karo kitni availability sach me chahiye. Reliability ka matlab hai: hissa gire toh poora system na gire.",
+  points:["Single Point of Failure (SPOF) dhoondo: ek server, ek DB, ek load balancer — jahan ek hai, wahan jodi banao.",
+          "Redundancy: har important hisse ki copy rakho, alag machine/zone me, taaki ek gire toh dusra sambhale (failover).",
+          "Timeout + retry + circuit breaker: slow service poori app ko na latkaye. Retry me backoff rakho, warna bheed aur badhegi.",
+          "Graceful degradation: recommendation band ho jaye toh bhi feed dikhe — aadha system, band system se behtar hai."],
+  flow:["SPOF dhoondo","Copy/jodi banao","Health check lagao","Failover test karo","Downtime napo"],
+  iq:"99.99% availability chahiye, budget kam hai. Kya bologe?",
+  ans:"Har nine ki keemat hoti hai: multi-zone deployment, auto-failover, on-call team. Pehle poochho — down hone ka asal nuksan kya hai? Shayad 99.9% kaafi ho aur bacha paisa features me lage. Trade-off bolna hi senior jawab hai."},
+
+ {id:"realtime", title:"Real-time: Polling vs WebSockets", level:"Intermediate", mins:10, cat:"async",
+  one:"Chat, live score, notification — naya data user tak turant kaise pahunche?",
+  tags:["WebSocket","long polling","SSE","push"],
+  video:null,
+  lead:"Aam HTTP me client poochta hai, server jawab deta hai. Lekin chat me message server ke paas pehle aata hai. Teen raaste hain: polling (baar-baar poochho), long polling (poochho aur jawab ka intezaar karo), aur WebSocket (connection khula rakho, dono taraf se kabhi bhi bhejo). Sahi chunav data ki speed aur users ki sankhya par hai.",
+  points:["Short polling simple hai lekin bekaar requests se server bharta hai — live score jaise dheeme data ke liye theek.",
+          "WebSocket chat/games ke liye best hai, lekin har user ka khula connection server ki memory khata hai — lakhon connections ke liye khaas gateway servers lagte hain.",
+          "SSE (Server-Sent Events) ek-tarfa stream hai: server bhejta rahe, client sunta rahe — notifications, live feed ke liye halka aur simple.",
+          "App band ho toh WebSocket bhi band — tab push notification (FCM/APNs) kaam aata hai."],
+  flow:["Data kitna tez chahiye?","Polling / SSE / WebSocket","Gateway servers","Offline? Push bhejo"],
+  iq:"Cricket live score ke liye WebSocket chahiye ya polling?",
+  ans:"Score har kuch second me badalta hai, karodon log dekhte hain — CDN ke peeche polling ya SSE sasta aur kaafi hai. WebSocket tab jab dono-tarfa, turant baat ho — jaise chat ya game. Har jagah WebSocket lagana mehenga fashion hai."},
+
+ {id:"search-storage", title:"Search & Object Storage", level:"Advanced", mins:11, cat:"data",
+  one:"Karodon records me 'yeh wala' dhoondhna, aur badi files kahan rakhna.",
+  tags:["Elasticsearch","inverted index","S3","blob storage"],
+  video:null,
+  lead:"Database 'exact match' me tez hai, lekin 'shoes' search karne par 'running shoes, red' dhoondhna uska kaam nahi. Search engine (Elasticsearch) inverted index banata hai: har shabd ke saamne un documents ki list jinme woh shabd hai. Aur photos/videos database me nahi rakhe jate — woh object storage (S3 jaisi) me jate hain, DB me sirf unka address rehta hai.",
+  points:["Inverted index kitab ke peeche wale index jaisa hai: shabd → pages ki list. Isi liye search milliseconds me hota hai.",
+          "Data pehle DB me likho, phir queue se search index me bhejo — search kuch second peeche ho sakta hai, ye aam baat hai.",
+          "Badi file seedha object storage me upload karao (pre-signed URL se) — apne server ko beech me mat fasaao.",
+          "Object storage sasta aur lagbhag infinite hai, lekin 'query' nahi chalta — sirf naam se file milti hai."],
+  flow:["Data DB me","Queue se index me","Search → inverted index","File → S3, link DB me"],
+  iq:"Product search me naya product turant kyun nahi dikhta?",
+  ans:"Indexing async hai: product DB me save hua, lekin search index tak queue se pahunchne me kuch second lagte hain. Ye jaan-bujh kar kiya gaya trade-off hai — likhna tez, search thoda peeche. Turant chahiye toh write ke saath index bhi update karo, keemat hai slow writes."},
+
+ {id:"observability", title:"Observability & Security Basics", level:"Advanced", mins:11, cat:"design",
+  one:"System chal raha hai ya nahi, kaise pata? Aur use surakshit kaise rakhein?",
+  tags:["logs","metrics","tracing","auth","JWT"],
+  video:null,
+  lead:"Design banana aadha kaam hai; chalte system ko dekhna dusra aadha. Logs batate hain kya hua, metrics batate hain kitna hua (latency, error rate, QPS), aur tracing ek request ka poora safar dikhata hai. Security me sabse pehle: kaun hai (authentication), use kya karne dein (authorization), aur data raste me surakshit rahe (HTTPS).",
+  points:["Teen golden signals napo: latency (kitna slow), traffic (kitna load), errors (kitne fail). Alert inhi par lagao.",
+          "Har request ko ek ID do — logs me wahi ID dhoondh kar poori kahani mil jati hai.",
+          "Password kabhi seedha mat rakho — hash (bcrypt) karke rakho. Login ke baad token (JWT/session) do, har request par check karo.",
+          "Rate limiting, input validation aur least-privilege: har service ko sirf utni hi permission jitni chahiye."],
+  flow:["Logs + metrics lagao","Dashboard + alert","Auth: login + token","Har request check","Galti mile toh trace karo"],
+  iq:"Raat 2 baje app slow ho gayi. Sabse pehle kya dekhoge?",
+  ans:"Metrics dashboard: latency kab badhi, error rate kya hai, kaun si service slow hai. Phir usi samay ke logs aur traces. Bina observability ke andhere me teer chalana padta hai — isliye ye design ka hissa hai, baad ka kaam nahi."}
+];
+var byId = {}; TOPICS.forEach(function(t){ byId[t.id]=t; });
+
+/* har topic: kab use karo, kab nahi, aur ek practice kaam */
+var EXTRA = {
+ "scalability":{use:"Jab users badh rahe hon aur ek machine jawab dene me haanf rahi ho.",avoid:"Jab problem slow query ya galat code ho — zyada machine galti ko bhi scale kar degi.",practice:"Apni kisi purani app ke liye likho: pehla bottleneck kahan aayega aur kyun?"},
+ "load-balancer":{use:"Jab ek se zyada server hon aur ek ke girne par bhi site chalni chahiye.",avoid:"Ek hi server ho toh LB sirf ek aur girne wali cheez hai.",practice:"Round-robin aur least-connections me se chat app ke liye kaun sa chunoge? Wajah likho."},
+ "caching":{use:"Wahi data baar-baar manga jaye aur thoda purana chal sakta ho — feed, profile, product page.",avoid:"Paisa/balance jaisa data jahan purana matlab galat. Wahan cache bahut soch kar.",practice:"Apne phone ki 3 apps socho — unme kya cache hota hoga aur TTL kitna hoga?"},
+ "cdn":{use:"Images, videos, CSS/JS — jo sabke liye ek jaisa hai aur duniya bhar me manga jata hai.",avoid:"Har user ka alag, private data — woh origin se hi aayega.",practice:"Ek video site ke liye batao: kya CDN par jayega, kya nahi?"},
+ "databases":{use:"SQL jab relations aur transactions chahiye; NoSQL jab scale aur flexible data chahiye.",avoid:"Fashion dekh kar NoSQL mat chuno — pehle access pattern dekho.",practice:"Ek library app ke tables kagaz par banao: books, members, issue records."},
+ "replication":{use:"Reads zyada hon aur ek DB girne par bhi data milna chahiye.",avoid:"Writes hi bottleneck hon — replicas write capacity nahi badhate.",practice:"Replication lag ka ek asli example socho jahan user ko dikkat hogi."},
+ "sharding":{use:"Data ya writes ek machine ki hadd paar kar jayein aur baaki sab try ho chuka ho.",avoid:"Chhote scale par — joins aur transactions ka dard bina wajah milega.",practice:"Chat app ke liye shard key chuno: user_id ya chat_id? Dono ke fayde-nuksan likho."},
+ "queues":{use:"Kaam dheema ho lekin user ko turant jawab dena ho — email, notification, report.",avoid:"Jawab usi pal chahiye ho — jaise payment ka result. Wahan seedha call karo.",practice:"Order flow ke 5 kaam likho: kaun se turant, kaun se queue me?"},
+ "cap":{use:"Har distributed design me ye sawal poochho: network toote toh kya chunenge?",avoid:"Ek hi machine wale system me CAP ki baat bekaar hai.",practice:"Apni 3 favourite apps ko CP ya AP me rakho, wajah ke saath."},
+ "api-gateway":{use:"Kai services hon aur auth/limit/routing ek jagah chahiye.",avoid:"Ek chhoti app me gateway sirf extra hop hai.",practice:"Token bucket ko kagaz par chalao: 10 tokens, har second 1 bharta hai — 15 requests ek saath aayein toh?"},
+ "microservices":{use:"Team badi ho, hisse alag speed se badhte hon, alag scale chahiye.",avoid:"Naya product, chhoti team — monolith se shuru karo, hamesha.",practice:"Ek food-delivery app ko 4 services me todo aur unke beech ki baat-cheet likho."},
+ "url-shortener":{use:"Read-heavy, simple data — pehle design ke roop me perfect practice hai.",avoid:"Custom naam aur analytics bina soche mat jodo — scope pehle tay karo.",practice:"Calculator section me URL Shortener preset chalao aur numbers bol-bol kar samjhao."},
+ "dns-http":{use:"Har web system ki neev hai — debugging ki shuruaat yahi se hoti hai.",avoid:"DNS ko database ki tarah istemal mat karo; woh sirf naam-pata hai.",practice:"Browser me koi site kholo aur socho: kitni requests gayi hongi, kahan-kahan cache laga hoga?"},
+ "estimation":{use:"Har design ke dusre step me — bina numbers ke design andaza hai.",avoid:"Exact hisaab me mat faso; order-of-magnitude hi faisla deta hai.",practice:"Calculator me apni dream app ke numbers daalo aur verdict padho."},
+ "availability":{use:"Jab down hone ka asal nuksan ho — paisa, bharosa, ya users.",avoid:"Har jagah 5 nines mat maango; keemat aasmaan chhuti hai.",practice:"Apne ghar ke Wi-Fi ko ek system mano: uske SPOF kya hain?"},
+ "realtime":{use:"Chat, game, live collaboration — jahan turant aur dono-tarfa chahiye.",avoid:"Dheema data (score, weather) — polling/SSE sasta padega.",practice:"3 apps chuno aur batao har ek me polling, SSE ya WebSocket — kyun?"},
+ "search-storage":{use:"Text search, filters, badi files — jahan DB ki query haar jati hai.",avoid:"Chhota data aur exact lookup — DB ka index hi kaafi hai.",practice:"Ek e-commerce search ke liye inverted index kagaz par banao, 5 products ke saath."},
+ "observability":{use:"Production me jaane wale har system me — pehle din se.",avoid:"Sirf logs bhar dena kaafi nahi; alert aur dashboard bina woh kachra hai.",practice:"Apni app ke 3 golden signals likho aur har ek ka alert threshold tay karo."}
+};
+
+/* mind graph nodes: id, label, x, y, cat, topicId (lesson) or desc */
+var NODES = [
+ {id:"root", label:"System Design", x:520, y:320, root:true, desc:"Bade systems ko design karne ki kala — sahi hisse jodna, sahi trade-off chunna. Kisi bhi branch par click karke shuru karo."},
+ {id:"n-scale", label:"Scalability", x:300, y:150, cat:"traffic", topic:"scalability", desc:"Zyada users aane par system slow na ho — machines jodkar badhna."},
+ {id:"n-lb", label:"Load Balancer", x:130, y:250, cat:"traffic", topic:"load-balancer", desc:"Requests ko servers me baantne wala traffic-police."},
+ {id:"n-gw", label:"API Gateway", x:150, y:420, cat:"traffic", topic:"api-gateway", desc:"Ek darwaza: auth, rate limit aur routing yahi se."},
+ {id:"n-rate", label:"Rate Limiting", x:300, y:520, cat:"traffic", topic:"api-gateway", desc:"Ek user hadd se zyada requests na kare — token bucket se roko."},
+ {id:"n-cache", label:"Caching", x:520, y:110, cat:"speed", topic:"caching", desc:"Popular data paas rakho, DB ko aaram do."},
+ {id:"n-redis", label:"Redis", x:680, y:70, cat:"speed", topic:"caching", desc:"RAM me rehne wala tez cache — sessions, counters, hot data."},
+ {id:"n-ttl", label:"TTL & Invalidation", x:380, y:60, cat:"speed", topic:"caching", desc:"Cache ka data kab purana mana jaye — sabse mushkil sawal."},
+ {id:"n-cdn", label:"CDN", x:760, y:180, cat:"speed", topic:"cdn", desc:"Content ki copies duniya bhar me, user ke paas wale server se."},
+ {id:"n-db", label:"SQL vs NoSQL", x:830, y:330, cat:"data", topic:"databases", desc:"Table wali almari ya flexible dabbe — data ki shape decide karti hai."},
+ {id:"n-rep", label:"Replication", x:800, y:470, cat:"data", topic:"replication", desc:"DB ki copies — reads bant-te hain, ek gire toh dusri sambhalti hai."},
+ {id:"n-shard", label:"Sharding", x:640, y:560, cat:"data", topic:"sharding", desc:"Data ko tukdon me baant kar alag machines par."},
+ {id:"n-hash", label:"Consistent Hashing", x:860, y:580, cat:"data", topic:"sharding", desc:"Ring wala smart tareeka — server jude toh thoda hi data move ho."},
+ {id:"n-cap", label:"CAP Theorem", x:560, y:470, cat:"data", topic:"cap", desc:"Network toote toh: sahi data ya chalta system — ek chuno."},
+ {id:"n-queue", label:"Message Queue", x:330, y:340, cat:"async", topic:"queues", desc:"Kaam line me lagao, user ko wait mat karao."},
+ {id:"n-kafka", label:"Kafka", x:180, y:560, cat:"async", topic:"queues", desc:"Messages ka log — replay bhi ho sakta hai."},
+ {id:"n-ws", label:"WebSockets", x:700, y:300, cat:"async", topic:"realtime", desc:"Chat jaisi real-time baat ke liye khula connection. Polling aur SSE se farq samjho."},
+ {id:"n-dns", label:"DNS & HTTP", x:215, y:58, cat:"traffic", topic:"dns-http", desc:"Naam se IP, phir connection, phir request — har safar ki shuruaat."},
+ {id:"n-est", label:"Estimation", x:598, y:208, cat:"design", topic:"estimation", desc:"QPS, storage, bandwidth ka hisaab — design ka dusra step."},
+ {id:"n-avail", label:"Availability", x:112, y:338, cat:"traffic", topic:"availability", desc:"99.9% matlab saal me 8.8 ghante down. Nines ki keemat samjho."},
+ {id:"n-search", label:"Search & Storage", x:938, y:418, cat:"data", topic:"search-storage", desc:"Inverted index se search, S3 jaisi jagah par badi files."},
+ {id:"n-obs", label:"Observability", x:428, y:438, cat:"design", topic:"observability", desc:"Logs, metrics, tracing — system ki sehat kaise pata chale."},
+ {id:"n-auth", label:"Auth & Security", x:252, y:612, cat:"design", topic:"observability", desc:"Login, token, permission — kaun hai aur kya kar sakta hai."},
+ {id:"n-micro", label:"Microservices", x:430, y:240, cat:"design", topic:"microservices", desc:"App ko chhoti independent services me todna — kab fayda, kab dard."},
+ {id:"n-url", label:"URL Shortener", x:470, y:560, cat:"design", topic:"url-shortener", desc:"Pehla interview design — Base62, cache, redirect."},
+ {id:"n-wa", label:"Design WhatsApp", x:880, y:90, cat:"design", topic:"queues", desc:"WebSocket + queue + storage — chat system ki kahani. Case study section me diagram dekho."},
+ {id:"n-yt", label:"Design YouTube", x:90, y:90, cat:"design", topic:"cdn", desc:"Upload, transcoding, CDN se streaming. Case study section me diagram dekho."}
+];
+var EDGES = [["root","n-scale"],["root","n-cache"],["root","n-db"],["root","n-queue"],["root","n-micro"],
+ ["n-scale","n-lb"],["n-lb","n-gw"],["n-gw","n-rate"],["n-scale","n-micro"],
+ ["n-cache","n-redis"],["n-cache","n-ttl"],["n-cache","n-cdn"],["n-cdn","n-yt"],
+ ["n-db","n-rep"],["n-db","n-shard"],["n-shard","n-hash"],["n-rep","n-cap"],["n-db","n-cap"],
+ ["n-queue","n-kafka"],["n-queue","n-ws"],["n-ws","n-wa"],["n-kafka","n-wa"],
+ ["n-cache","n-url"],["n-db","n-url"],["n-lb","n-scale"],["n-redis","n-rate"],["n-cdn","n-wa"],
+ ["root","n-dns"],["n-dns","n-lb"],["n-dns","n-yt"],["root","n-est"],["n-est","n-scale"],["n-est","n-shard"],
+ ["n-lb","n-avail"],["n-avail","n-rep"],["n-db","n-search"],["n-search","n-yt"],["root","n-obs"],
+ ["n-obs","n-micro"],["n-gw","n-auth"],["n-auth","n-obs"],["n-ws","n-queue"]];
+var nodeById={}; NODES.forEach(function(n){nodeById[n.id]=n;});
+
+/* ============ STATE ============ */
+var done = {};           /* in-memory only */
+var bookmarks = {};
+var bookmarkOnly = false;
+var levelFilter = "All";
+var selectedNode = "root";
+var catFilter = null;
+
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function levelChip(l){ return l==="Beginner"?"teal":(l==="Intermediate"?"amber":"rose"); }
+
+/* ============ PROGRESS ============ */
+function updateProgress(){
+  var n = Object.keys(done).filter(function(k){return done[k];}).length;
+  var pct = Math.round(n/TOPICS.length*100);
+  document.getElementById("ring").style.setProperty("--p", pct);
+  document.getElementById("ringNum").textContent = n;
+  document.getElementById("progText").textContent = n+"/"+TOPICS.length+" done";
+}
+function toggleDone(id){
+  done[id] = !done[id];
+  updateProgress(); renderTopics(); renderRoadmap(); paintGraph(); updateStartBtn();
+  var b=document.getElementById("sheetDone");
+  if(b){ b.setAttribute("aria-pressed", !!done[id]); b.textContent = done[id] ? "✓ Done hai" : "Done mark karo"; }
+}
+function toggleBookmark(id){
+  bookmarks[id] = !bookmarks[id];
+  renderTopics();
+  var b=document.getElementById("sheetBookmark");
+  if(b){ b.setAttribute("aria-pressed", !!bookmarks[id]); b.textContent = bookmarks[id] ? "🔖 Bookmarked" : "🔖 Bookmark"; }
+}
+function updateStartBtn(){
+  var next = TOPICS.filter(function(t){ return !done[t.id]; })[0];
+  var b=document.getElementById("startBtn");
+  if(!b) return;
+  b.textContent = next ? ("▶ Aage badho: "+next.title) : "🎉 Sab topics done!";
+  b.dataset.topic = next ? next.id : "scalability";
+}
+
+/* ============ MIND GRAPH ============ */
+var view = {x:0,y:0,s:1};
+var graphView, graphWorld;
+function applyView(){ graphWorld.style.transform = "translate("+view.x+"px,"+view.y+"px) scale("+view.s+")"; }
+function fitGraph(centerOnRoot){
+  var w = graphView.clientWidth, h = graphView.clientHeight;
+  if(centerOnRoot && w < 640){
+    view.s = 0.72;
+    view.x = w/2 - 520*view.s; view.y = h/2 - 320*view.s;
+  } else {
+    view.s = Math.min(w/1040, h/640);
+    view.x = (w - 1040*view.s)/2; view.y = (h - 640*view.s)/2;
+  }
+  applyView();
+}
+function zoomBy(f){
+  var w=graphView.clientWidth, h=graphView.clientHeight;
+  var ns = Math.max(0.25, Math.min(2.2, view.s*f));
+  view.x = w/2 - (w/2-view.x)*(ns/view.s);
+  view.y = h/2 - (h/2-view.y)*(ns/view.s);
+  view.s = ns; applyView();
+}
+function buildGraph(){
+  graphView = document.getElementById("graphView");
+  graphWorld = document.getElementById("graphWorld");
+  var svg = document.getElementById("graphSvg");
+  var lines = EDGES.map(function(e){
+    var a=nodeById[e[0]], b=nodeById[e[1]];
+    return '<line data-a="'+e[0]+'" data-b="'+e[1]+'" x1="'+a.x+'" y1="'+a.y+'" x2="'+b.x+'" y2="'+b.y+'"/>';
+  }).join("");
+  svg.innerHTML = lines;
+  NODES.forEach(function(n){
+    var btn = document.createElement("button");
+    btn.type="button";
+    btn.className = "node"+(n.root?" center":"");
+    btn.style.left = n.x+"px"; btn.style.top = n.y+"px";
+    btn.dataset.id = n.id; btn.dataset.cat = n.cat||"";
+    btn.innerHTML = (n.cat?'<span class="cat-dot" style="background:'+CATS[n.cat].color+'"></span>':"")+esc(n.label)+'<span class="done-mark" hidden>✓</span>';
+    btn.setAttribute("aria-label", n.label);
+    btn.addEventListener("click", function(ev){ ev.stopPropagation(); selectNode(n.id); });
+    btn.addEventListener("pointerdown", function(ev){ ev.stopPropagation(); });
+    graphWorld.appendChild(btn);
+  });
+  /* legend */
+  var legend = document.getElementById("legend");
+  Object.keys(CATS).forEach(function(k){
+    var b=document.createElement("button");
+    b.type="button"; b.setAttribute("aria-pressed","false"); b.dataset.cat=k;
+    b.innerHTML='<span class="sw" style="background:'+CATS[k].color+'"></span>'+CATS[k].label;
+    b.addEventListener("click",function(){
+      catFilter = (catFilter===k)?null:k;
+      legend.querySelectorAll("button").forEach(function(x){x.setAttribute("aria-pressed", x.dataset.cat===catFilter);});
+      paintGraph();
+    });
+    legend.appendChild(b);
+  });
+  /* pan + pinch zoom */
+  var drag=null, pointers={}, pinch=null;
+  graphView.addEventListener("pointerdown",function(e){
+    pointers[e.pointerId]={x:e.clientX,y:e.clientY};
+    var ids=Object.keys(pointers);
+    if(ids.length===2){
+      var a=pointers[ids[0]], b=pointers[ids[1]];
+      pinch={d:Math.hypot(a.x-b.x,a.y-b.y), s:view.s, x:view.x, y:view.y,
+             cx:(a.x+b.x)/2, cy:(a.y+b.y)/2};
+      drag=null;
+    } else {
+      drag={x:e.clientX,y:e.clientY,vx:view.x,vy:view.y};
+    }
+    graphView.setPointerCapture(e.pointerId);
+  });
+  graphView.addEventListener("pointermove",function(e){
+    if(pointers[e.pointerId]) pointers[e.pointerId]={x:e.clientX,y:e.clientY};
+    var ids=Object.keys(pointers);
+    if(pinch && ids.length===2){
+      var a=pointers[ids[0]], b=pointers[ids[1]];
+      var d=Math.hypot(a.x-b.x,a.y-b.y);
+      var rect=graphView.getBoundingClientRect();
+      var cx=pinch.cx-rect.left, cy=pinch.cy-rect.top;
+      var ns=Math.max(0.25, Math.min(2.2, pinch.s*(d/pinch.d)));
+      view.x = cx - (cx-pinch.x)*(ns/pinch.s);
+      view.y = cy - (cy-pinch.y)*(ns/pinch.s);
+      view.s = ns; applyView();
+      return;
+    }
+    if(!drag) return;
+    view.x = drag.vx + (e.clientX-drag.x);
+    view.y = drag.vy + (e.clientY-drag.y);
+    applyView();
+  });
+  ["pointerup","pointercancel"].forEach(function(t){ graphView.addEventListener(t,function(e){
+    delete pointers[e.pointerId];
+    if(Object.keys(pointers).length<2) pinch=null;
+    drag=null;
+  }); });
+  /* node search */
+  document.getElementById("graphSearch").addEventListener("input",function(){
+    var q=this.value.toLowerCase().trim();
+    if(q.length<2) return;
+    var hit=NODES.filter(function(n){ return n.label.toLowerCase().indexOf(q)>-1; })[0];
+    if(!hit) return;
+    selectNode(hit.id);
+    var w=graphView.clientWidth, h=graphView.clientHeight;
+    if(view.s<0.6) view.s=0.6;
+    view.x=w/2-hit.x*view.s; view.y=h/2-hit.y*view.s;
+    applyView();
+  });
+  graphView.addEventListener("wheel",function(e){ e.preventDefault(); zoomBy(e.deltaY<0?1.12:0.89); },{passive:false});
+  document.getElementById("zoomIn").addEventListener("click",function(){zoomBy(1.25);});
+  document.getElementById("zoomOut").addEventListener("click",function(){zoomBy(0.8);});
+  document.getElementById("zoomFit").addEventListener("click",function(){fitGraph(false);});
+  fitGraph(true);
+  selectNode("n-cache");
+}
+function neighbours(id){
+  var out=[];
+  EDGES.forEach(function(e){ if(e[0]===id) out.push(e[1]); if(e[1]===id) out.push(e[0]); });
+  return out.filter(function(v,i){return out.indexOf(v)===i;});
+}
+function paintGraph(){
+  graphWorld.querySelectorAll(".node").forEach(function(el){
+    var id=el.dataset.id;
+    el.classList.toggle("sel", id===selectedNode);
+    el.classList.toggle("dim", !!catFilter && el.dataset.cat!==catFilter && id!=="root");
+    var mark=el.querySelector(".done-mark"), n=nodeById[id];
+    if(mark) mark.hidden = !(n && n.topic && done[n.topic]);
+  });
+  graphWorld.querySelectorAll("line").forEach(function(l){
+    l.classList.toggle("hot", l.dataset.a===selectedNode || l.dataset.b===selectedNode);
+  });
+}
+function selectNode(id){
+  selectedNode=id; paintGraph();
+  var n=nodeById[id];
+  var conns=neighbours(id).map(function(cid){
+    return '<button type="button" data-node="'+cid+'">'+esc(nodeById[cid].label)+'</button>';
+  }).join("");
+  var catChip = n.cat ? '<span class="chip '+CATS[n.cat].chip+'">'+CATS[n.cat].label+'</span>' : '<span class="chip blue">Start yahan se</span>';
+  var lessonBtn = n.topic ? '<button class="btn primary" type="button" id="nodeOpen">Lesson kholo →</button>' : "";
+  document.getElementById("nodeDetail").innerHTML =
+    '<div>'+catChip+'</div><h3>'+esc(n.label)+'</h3><p>'+esc(n.desc)+'</p>'+
+    '<div><p style="font-weight:700;color:var(--ink);margin-bottom:8px;font-size:.9rem">Isse juda hai:</p>'+
+    '<div class="conn-list">'+conns+'</div></div><div class="grow"></div>'+lessonBtn;
+  document.querySelectorAll("#nodeDetail [data-node]").forEach(function(b){
+    b.addEventListener("click",function(){ selectNode(b.dataset.node); });
+  });
+  var ob=document.getElementById("nodeOpen");
+  if(ob) ob.addEventListener("click",function(){ openTopic(n.topic); });
+}
+
+/* ============ TOPICS ============ */
+function renderTopics(){
+  var q=(document.getElementById("search").value||"").toLowerCase().trim();
+  var list=TOPICS.filter(function(t){
+    if(bookmarkOnly && !bookmarks[t.id]) return false;
+    if(levelFilter!=="All" && t.level!==levelFilter) return false;
+    if(q && (t.title+" "+t.one+" "+t.tags.join(" ")).toLowerCase().indexOf(q)===-1) return false;
+    return true;
+  });
+  var grid=document.getElementById("topicGrid");
+  if(!list.length){
+    grid.innerHTML='<div class="empty"><b>Kuch nahi mila.</b><br>'+(bookmarkOnly?'Abhi koi bookmark nahi hai — kisi card par 🔖 dabao.':'Search badal kar dekho — jaise "cache", "kafka" ya "database".')+'</div>';
+    return;
+  }
+  grid.innerHTML=list.map(function(t){
+    return '<article class="card'+(done[t.id]?" done":"")+'">'+
+      '<div class="card-top"><span class="chip '+levelChip(t.level)+'">'+t.level+'</span>'+
+      '<span class="chip '+CATS[t.cat].chip+'">'+CATS[t.cat].label+'</span>'+
+      '<span class="time">'+t.mins+' min'+(t.video?" · video":"")+'</span></div>'+
+      '<h3>'+esc(t.title)+'</h3><p class="one">'+esc(t.one)+'</p>'+
+      '<div class="tags">'+t.tags.map(function(x){return '<span class="tag">'+esc(x)+'</span>';}).join("")+'</div>'+
+      '<div class="card-actions"><button class="open-btn" type="button" data-open="'+t.id+'">Lesson kholo</button>'+
+      '<button class="bookmark-btn" type="button" data-bookmark="'+t.id+'" aria-pressed="'+!!bookmarks[t.id]+'" aria-label="'+esc(t.title)+' bookmark karo">🔖</button>'+
+      '<button class="done-btn" type="button" data-done="'+t.id+'" aria-pressed="'+!!done[t.id]+'">'+(done[t.id]?"✓ Done":"Done?")+'</button></div></article>';
+  }).join("");
+  grid.querySelectorAll("[data-open]").forEach(function(b){ b.addEventListener("click",function(){openTopic(b.dataset.open);}); });
+  grid.querySelectorAll("[data-done]").forEach(function(b){ b.addEventListener("click",function(){toggleDone(b.dataset.done);}); });
+  grid.querySelectorAll("[data-bookmark]").forEach(function(b){ b.addEventListener("click",function(){toggleBookmark(b.dataset.bookmark);}); });
+}
+
+/* ============ TOPIC MODAL ============ */
+var currentTopic=null;
+function openTopic(id){
+  var t=byId[id]; if(!t) return;
+  currentTopic=id;
+  var idx=TOPICS.indexOf(t);
+  var prev=TOPICS[idx-1], next=TOPICS[idx+1];
+  var related=NODES.filter(function(n){return n.topic===id;})
+    .flatMap(function(n){return neighbours(n.id);})
+    .map(function(nid){return nodeById[nid];})
+    .filter(function(n){return n.topic && n.topic!==id;})
+    .filter(function(n,i,a){return a.findIndex(function(x){return x.topic===n.topic;})===i;})
+    .slice(0,4);
+  var videoHtml = t.video ?
+    '<div class="video-frame"><iframe src="https://www.youtube-nocookie.com/embed/'+t.video.id+'?rel=0" title="'+esc(t.video.title)+'" allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>'+
+    '<p class="video-cap">Video: '+esc(t.video.title)+' — '+esc(t.video.by)+' (YouTube)</p>' :
+    '<p class="video-cap" style="margin-top:16px">Is topic ka video abhi nahi joda — notes se shuru karo, video jald aayega.</p>';
+  document.getElementById("sheet").innerHTML =
+    '<div class="sheet-head"><div style="flex:1"><span class="chip '+levelChip(t.level)+'">'+t.level+'</span> '+
+    '<span class="chip '+CATS[t.cat].chip+'">'+CATS[t.cat].label+'</span> '+
+    '<span class="mono" style="color:var(--muted);font-size:.85rem;white-space:nowrap">'+t.mins+'&nbsp;min</span>'+
+    '<h2 id="sheetTitle" style="margin-top:10px">'+esc(t.title)+'</h2></div>'+
+    '<button class="xbtn" type="button" id="sheetClose" aria-label="Band karo">✕</button></div>'+
+    videoHtml+
+    '<p class="lead">'+esc(t.lead)+'</p>'+
+    '<h4>Flow ek nazar me</h4><div class="flowline">'+
+      t.flow.map(function(s){return '<span class="fstep">'+esc(s)+'</span>';}).join('<span class="arr">→</span>')+'</div>'+
+    '<h4>Yaad rakhne wali baatein</h4><ul class="keypoints">'+
+      t.points.map(function(p){return '<li>'+esc(p)+'</li>';}).join("")+'</ul>'+
+    (EXTRA[id]?'<h4>Kab use karo, kab nahi</h4><div class="trade-grid">'+
+      '<div class="trade use"><b>✓ Kab use karo</b><p>'+esc(EXTRA[id].use)+'</p></div>'+
+      '<div class="trade avoid"><b>✕ Kab nahi</b><p>'+esc(EXTRA[id].avoid)+'</p></div></div>'+
+      '<h4>Khud try karo</h4><div class="practice-box"><p>'+esc(EXTRA[id].practice)+'</p></div>':"")+
+    '<h4>Interview me pooch sakte hain</h4><div class="iq"><b>'+esc(t.iq)+'</b><br>'+
+      '<button class="btn" type="button" id="ansBtn" style="margin-top:12px">Jawab dekho</button>'+
+      '<p class="ans" id="ansText">'+esc(t.ans)+'</p></div>'+
+    (related.length?'<h4>Aage ye padho</h4><div class="conn-list">'+
+      related.map(function(n){return '<button type="button" data-rel="'+n.topic+'">'+esc(byId[n.topic].title)+'</button>';}).join("")+'</div>':"")+
+    '<div class="sheet-actions">'+
+      (prev?'<button class="btn" type="button" data-nav="'+prev.id+'">← '+esc(prev.title)+'</button>':"")+
+      '<span class="spacer"></span>'+
+      '<button class="bookmark-btn" type="button" id="sheetBookmark" aria-pressed="'+!!bookmarks[id]+'">'+(bookmarks[id]?"🔖 Bookmarked":"🔖 Bookmark")+'</button>'+
+      '<button class="done-btn" type="button" id="sheetDone" aria-pressed="'+!!done[id]+'">'+(done[id]?"✓ Done hai":"Done mark karo")+'</button>'+
+      (next?'<button class="btn primary" type="button" data-nav="'+next.id+'">'+esc(next.title)+' →</button>':"")+
+    '</div>';
+  document.getElementById("overlay").classList.add("open");
+  document.getElementById("sheet").scrollTop=0;
+  document.body.style.overflow="hidden";
+  document.getElementById("sheetClose").addEventListener("click",closeTopic);
+  document.getElementById("sheetClose").focus();
+  document.getElementById("sheetDone").addEventListener("click",function(){toggleDone(id);});
+  document.getElementById("sheetBookmark").addEventListener("click",function(){toggleBookmark(id);});
+  document.getElementById("ansBtn").addEventListener("click",function(){
+    var a=document.getElementById("ansText"); a.classList.toggle("show");
+    this.textContent=a.classList.contains("show")?"Jawab chhupao":"Jawab dekho";
+  });
+  document.querySelectorAll("#sheet [data-nav],[data-rel]").forEach(function(b){
+    b.addEventListener("click",function(){ openTopic(b.dataset.nav||b.dataset.rel); });
+  });
+}
+function closeTopic(){
+  document.getElementById("overlay").classList.remove("open");
+  document.getElementById("sheet").innerHTML="";
+  document.body.style.overflow="";
+}
+
+/* ============ CASE STUDIES ============ */
+var CASES=[
+ {id:"url", name:"URL Shortener", title:"Design a URL Shortener (bit.ly)",
+  desc:"Long URL do, chhota link lo. Link ek baar banta hai, click sau baar hota hai — isliye poora design tez redirect ke aas-paas ghumta hai.",
+  boxes:[["client","Client","Browser / App"],["lb","Load Balancer","Traffic baant-ta hai"],["svc","Shortener Service","Code banata + redirect"],["cache","Redis Cache","Popular links"],["db","Database","Asli mapping"],["queue","Queue + Analytics","Click gin-na peeche"]],
+  steps:[["client","lb","User long URL bhejta hai — POST /shorten"],
+         ["lb","svc","Load balancer request ko khaali server tak bhejta hai"],
+         ["svc","db","Service Base62 code banakar DB me save karti hai"],
+         ["svc","cache","Wahi mapping Redis me bhi daal di — taaki click tez ho"],
+         ["cache","client","Koi short link click kare toh cache se turant redirect (302)"],
+         ["queue","db","Click ki jaankari queue se analytics me jati hai — redirect slow nahi hota"]],
+  topic:"url-shortener"},
+ {id:"wa", name:"WhatsApp", title:"Design WhatsApp (Chat System)",
+  desc:"Arabon messages roz. Asli chunauti: message turant pahunche, offline wale ko baad me mile, aur tick marks sahi dikhein.",
+  boxes:[["client","Phone App","Sender + Receiver"],["gw","Gateway Server","WebSocket connection"],["chat","Chat Service","Message sambhalta hai"],["queue","Kafka Queue","Delivery ki line"],["db","Message Store","Cassandra jaisa DB"],["push","Push Service","Offline ke liye FCM/APNs"]],
+  steps:[["client","gw","App WebSocket se gateway se juda rehta hai — hamesha khula connection"],
+         ["gw","chat","Message chat service tak jata hai, use ek ID milti hai"],
+         ["chat","db","Message store me save hota hai — taaki history bane rahe"],
+         ["chat","queue","Delivery ke liye message queue me jata hai"],
+         ["queue","gw","Receiver online hai toh uske gateway se turant deliver — do tick"],
+         ["push","client","Receiver offline hai toh push notification jata hai; online aate hi message milta hai"]],
+  topic:"queues"},
+ {id:"yt", name:"YouTube", title:"Design YouTube (Video Platform)",
+  desc:"Video upload ek baar, dekha karodon baar. Upload par mehnat (transcoding), dekhne par speed (CDN) — yahi is design ka dil hai.",
+  boxes:[["client","Creator / Viewer","Upload + Watch"],["up","Upload Service","Video leta hai"],["store","Object Storage","Asli video file (S3)"],["trans","Transcoding Workers","360p, 720p, 1080p banate hain"],["cdn","CDN Edge","Sheher ke paas ki copy"],["meta","Metadata DB","Title, views, comments"]],
+  steps:[["client","up","Creator video upload karta hai"],
+         ["up","store","Asli file object storage me save hoti hai"],
+         ["store","trans","Workers queue se uthakar har quality (360p–1080p) banate hain"],
+         ["trans","cdn","Taiyaar videos CDN par duniya bhar me fail jati hain"],
+         ["cdn","client","Viewer ko paas wale edge server se stream milta hai — buffering kam"],
+         ["meta","client","Title, views, comments metadata DB se aate hain"]],
+  topic:"cdn"},
+ {id:"insta", name:"Instagram Feed", title:"Design Instagram / Twitter Feed",
+  desc:"Post ek baar, feed karodon baar. Asli sawal: feed pehle se bana kar rakhein (fan-out on write) ya mangne par banayein (fan-out on read)? Celebrity ke karodon followers is faisle ko badal dete hain.",
+  boxes:[["client","App","Post + Feed"],["svc","Post Service","Post save karta hai"],["queue","Fan-out Queue","Feed baant-ne ka kaam"],["feed","Feed Cache (Redis)","Har user ki taiyaar feed"],["db","Post Store","Asli posts + media link"],["cdn","CDN","Photos/videos paas se"]],
+  steps:[["client","svc","User photo post karta hai — media object storage me, jaankari DB me"],
+         ["svc","queue","Post ka event fan-out queue me jata hai"],
+         ["queue","feed","Workers followers ki feed-cache me post ki ID daal dete hain (fan-out on write)"],
+         ["client","feed","User feed kholta hai — taiyaar list Redis se turant milti hai"],
+         ["feed","db","Post ki detail DB se, photo CDN se aati hai"],
+         ["queue","client","Celebrity ke liye ulta: feed mangne par banti hai, warna karodon writes honge (hybrid)"]],
+  topic:"caching"},
+ {id:"rate", name:"Rate Limiter", title:"Design a Rate Limiter",
+  desc:"Ek user ya bot hadd se zyada requests karke system na gira de. Darwaze par gin-ti rakho: limit paar, toh 429. Gin-ti kahan rakhein taaki saare servers ek hi hisaab dekhein — yahi design hai.",
+  boxes:[["client","Client / Bot","Requests bhejta hai"],["gw","API Gateway","Pehla darwaza"],["redis","Redis Counter","Token bucket ki gin-ti"],["svc","Asli Service","Kaam yahan hota hai"],["rules","Rules Store","Har plan ki limit"]],
+  steps:[["client","gw","Request gateway par aati hai — user/IP pehchana jata hai"],
+         ["gw","redis","Redis me us user ka counter atomic tareeke se badhta hai"],
+         ["redis","gw","Limit ke andar hai toh aage jaane do"],
+         ["gw","svc","Request asli service tak jati hai, jawab wapas"],
+         ["redis","client","Limit paar ho toh 429 Too Many Requests + Retry-After header"],
+         ["rules","gw","Free plan 100/min, paid plan 10,000/min — niyam rules store se aate hain"]],
+  topic:"api-gateway"},
+ {id:"notify", name:"Notifications", title:"Design a Notification System",
+  desc:"Order shipped, dost ne like kiya, OTP aaya — har khabar sahi jagah, sahi samay par, bina do baar bheje. Push, SMS aur email ke alag raaste, ek hi queue ke peeche.",
+  boxes:[["svc","Koi bhi Service","Event bhejti hai"],["queue","Kafka Queue","Events ki line"],["pref","Preference Store","User kya chahta hai"],["push","Push Worker","FCM / APNs"],["sms","SMS + Email Worker","Twilio / SES jaisi service"],["db","Notification DB","History + dedupe"]],
+  steps:[["svc","queue","'Order shipped' event queue me gaya — service aage badh gayi, wait nahi kiya"],
+         ["queue","pref","Worker poochta hai: is user ko push chahiye, SMS, ya kuch nahi?"],
+         ["pref","push","Push chahiye toh FCM/APNs se phone par notification"],
+         ["pref","sms","Zaroori hai (OTP) toh SMS/email bhi — har channel ka alag worker"],
+         ["push","db","Bheja gaya notification DB me likha — taaki do baar na jaye (dedupe ID)"],
+         ["db","svc","Fail hua toh retry, baar-baar fail toh dead-letter queue me — baad me dekho"]],
+  topic:"queues"}
+];
+var currentCase=0, playTimer=null;
+function renderCases(){
+  var tabs=document.getElementById("caseTabs");
+  tabs.innerHTML=CASES.map(function(c,i){
+    return '<button class="case-tab" role="tab" type="button" data-case="'+i+'" aria-selected="'+(i===currentCase)+'">'+esc(c.name)+'</button>';
+  }).join("");
+  tabs.querySelectorAll("[data-case]").forEach(function(b){
+    b.addEventListener("click",function(){ currentCase=+b.dataset.case; stopPlay(); renderCases(); });
+  });
+  var c=CASES[currentCase];
+  var arch=c.boxes.map(function(b,i){
+    return (i?'<span class="aarrow">→</span>':"")+'<div class="abox" id="box-'+b[0]+'"><b>'+esc(b[1])+'</b><small>'+esc(b[2])+'</small></div>';
+  }).join("");
+  document.getElementById("casePanel").innerHTML=
+    '<h3>'+esc(c.title)+'</h3><p class="desc">'+esc(c.desc)+'</p>'+
+    '<div class="arch">'+arch+'</div>'+
+    '<ol class="steps">'+c.steps.map(function(s,i){
+      return '<li data-step="'+i+'" tabindex="0" role="button"><span class="n">'+(i+1)+'</span><span>'+esc(s[2])+'</span></li>';
+    }).join("")+'</ol>'+
+    '<div class="case-actions"><button class="btn primary" type="button" id="playFlow">▶ Flow chalao</button>'+
+    '<button class="btn" type="button" id="caseLesson">Isse juda lesson kholo</button></div>';
+  document.querySelectorAll("#casePanel [data-step]").forEach(function(li){
+    function go(){ stopPlay(); lightStep(+li.dataset.step); }
+    li.addEventListener("click",go);
+    li.addEventListener("keydown",function(e){ if(e.key==="Enter"||e.key===" "){e.preventDefault();go();} });
+  });
+  document.getElementById("playFlow").addEventListener("click",playFlow);
+  document.getElementById("caseLesson").addEventListener("click",function(){ openTopic(c.topic); });
+}
+function lightStep(i){
+  var c=CASES[currentCase], s=c.steps[i];
+  document.querySelectorAll("#casePanel .abox").forEach(function(b){b.classList.remove("lit");});
+  document.querySelectorAll("#casePanel [data-step]").forEach(function(li){li.classList.toggle("lit",+li.dataset.step===i);});
+  [s[0],s[1]].forEach(function(id){ var el=document.getElementById("box-"+id); if(el) el.classList.add("lit"); });
+}
+function stopPlay(){ if(playTimer){clearInterval(playTimer);playTimer=null;}
+  var b=document.getElementById("playFlow"); if(b) b.textContent="▶ Flow chalao"; }
+function playFlow(){
+  if(playTimer){ stopPlay(); return; }
+  var i=0, total=CASES[currentCase].steps.length;
+  document.getElementById("playFlow").textContent="■ Roko";
+  lightStep(0);
+  playTimer=setInterval(function(){
+    i++;
+    if(i>=total){ stopPlay(); return; }
+    lightStep(i);
+  },1600);
+}
+
+/* ============ VIDEOS ============ */
+function renderVideos(){
+  var seen={}, vids=TOPICS.filter(function(t){ if(!t.video||seen[t.video.id]) return false; seen[t.video.id]=1; return true; });
+  var styles=["","alt","alt2"];
+  document.getElementById("videoGrid").innerHTML=vids.map(function(t,i){
+    return '<button class="vcard" type="button" data-vid="'+t.id+'" aria-label="Video chalao: '+esc(t.video.title)+'">'+
+      '<span class="vthumb '+styles[i%3]+'"><span class="chip '+CATS[t.cat].chip+' vtopic">'+esc(t.title)+'</span>'+
+      '<span class="play"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg></span></span>'+
+      '<span class="vbody"><b>'+esc(t.video.title)+'</b><span>'+esc(t.video.by)+' · '+t.mins+' min ka lesson</span></span></button>';
+  }).join("");
+  document.querySelectorAll("[data-vid]").forEach(function(b){
+    b.addEventListener("click",function(){ openTopic(b.dataset.vid); });
+  });
+}
+
+/* ============ ROADMAP ============ */
+var ROAD=[
+ {wk:"Hafta 1", name:"Building Blocks", ids:["dns-http","scalability","load-balancer","caching","cdn"]},
+ {wk:"Hafta 2", name:"Data ki Duniya", ids:["databases","replication","cap","search-storage"]},
+ {wk:"Hafta 3", name:"Scale aur Speed", ids:["queues","realtime","api-gateway","availability","sharding"]},
+ {wk:"Hafta 4", name:"Interview Practice", ids:["estimation","microservices","observability","url-shortener"]}
+];
+function renderRoadmap(){
+  document.getElementById("road").innerHTML=ROAD.map(function(p){
+    return '<div class="phase"><span class="wk">'+p.wk+'</span><h3>'+p.name+'</h3><ul>'+
+      p.ids.map(function(id){
+        return '<li><button type="button" data-road="'+id+'"><span>'+esc(byId[id].title)+'</span>'+
+          (done[id]?'<span class="tick">✓</span>':'<span aria-hidden="true">→</span>')+'</button></li>';
+      }).join("")+'</ul></div>';
+  }).join("");
+  document.querySelectorAll("[data-road]").forEach(function(b){
+    b.addEventListener("click",function(){ openTopic(b.dataset.road); });
+  });
+}
+
+/* ============ QUIZ ============ */
+var QUIZ=[
+ {q:"Tumhari app par achanak 10x traffic aa gaya. Sabse pehla, sabse sasta bachav kya hai?",
+  opts:["Database shard kar do","Popular data cache kar do","Microservices bana lo","Naya framework likh lo"], a:1,
+  why:"Cache DB ka load turant ghata deta hai. Sharding aur microservices bade, dheere faisle hain — aag lagi ho toh pehle cache."},
+ {q:"Load balancer ka asli kaam kya hai?",
+  opts:["Data store karna","Requests ko servers me baantna","Video compress karna","Login check karna"], a:1,
+  why:"LB traffic baant-ta hai aur mare hue server ko pool se bahar karta hai. Login/niyam API gateway ka kaam hai."},
+ {q:"Banking app ke liye CAP me kya chunoge?",
+  opts:["AP — app kabhi band na ho","CP — galat balance dikhane se achha error","Dono, hamesha","CAP banking par lagu nahi"], a:1,
+  why:"Paise me consistency pehle. Network toote toh galat balance dikhane se behtar hai kuch der error dena."},
+ {q:"Order ke baad email bhejna hai, lekin user ko wait nahi karana. Kya use karoge?",
+  opts:["Message queue","Badi database table","CDN","Load balancer"], a:0,
+  why:"Queue me kaam daalo, user ko turant 'order ho gaya' bolo, worker peeche email bhej dega."},
+ {q:"URL shortener me 302 redirect 301 se kab behtar hai?",
+  opts:["Jab link kabhi na badle","Jab har click gin-na (analytics) ho","Jab server slow ho","Hamesha"], a:1,
+  why:"301 browser yaad rakh leta hai — clicks server tak aate hi nahi. 302 har click server se guzarta hai, isliye gin sakte ho."},
+ {q:"10 lakh requests ek din me aati hain. Average QPS lagbhag kitna?",
+  opts:["12 QPS","120 QPS","1,200 QPS","12,000 QPS"], a:0,
+  why:"Ek din ≈ 86,400 second. 10,00,000 ÷ 86,400 ≈ 12 QPS. Ye ek number yaad kar lo, saara estimation aasan ho jayega."},
+ {q:"99.9% availability ka matlab saal me kitna downtime?",
+  opts:["8.8 ghante","52 minute","3.65 din","5 minute"], a:0,
+  why:"99.9% = 3 nines = saal me ~8.8 ghante down. 99.99% par 52 minute, 99% par 3.65 din."},
+ {q:"Celebrity ke 5 crore followers hain. Feed ke liye fan-out on write kyun mushkil hai?",
+  opts:["Post bada hota hai","Ek post par 5 crore feed-writes honge","Redis band ho jayega","CDN kaam nahi karega"], a:1,
+  why:"Isi liye hybrid approach: aam users ke liye fan-out on write, celebrity ke liye fan-out on read — feed mangne par banti hai."},
+ {q:"Photo upload ke liye sabse sahi jagah kaun si hai?",
+  opts:["Database ki table me","Object storage (S3) me, link DB me","Redis cache me","Queue me"], a:1,
+  why:"Badi files object storage me, DB me sirf unka address. DB halka rehta hai, file CDN se tez milti hai."},
+ {q:"Rate limit paar hone par kaun sa status code milna chahiye?",
+  opts:["404","500","429","301"], a:2,
+  why:"429 Too Many Requests, saath me Retry-After header jo batata hai kab dobara try karein."},
+ {q:"Chat app me app band hone par message kaise pahunchega?",
+  opts:["WebSocket se","Push notification (FCM/APNs) se","DNS se","CDN se"], a:1,
+  why:"App band matlab WebSocket band. Push notification phone ko jagata hai, app khulte hi message store se mil jata hai."},
+ {q:"Search me naya product kuch second der se dikhta hai. Kyun?",
+  opts:["Database slow hai","Search index async update hota hai","Internet slow hai","Cache full hai"], a:1,
+  why:"Data pehle DB me, phir queue se search index me jata hai. Ye jaan-bujh kar kiya gaya trade-off hai."},
+ {q:"Ek hi database hai, woh gir gaya toh poori site band. Isse kya kehte hain?",
+  opts:["Hot partition","Single point of failure","Replication lag","Cache miss"], a:1,
+  why:"SPOF — jahan ek hai, wahan jodi banao: replica, failover, dusra zone."},
+ {q:"Password database me kaise rakhna chahiye?",
+  opts:["Seedha text me","Hash karke (bcrypt)","Base64 me","Cache me"], a:1,
+  why:"Hash ek-tarfa hota hai — DB leak ho jaye tab bhi asli password nahi milta. Base64 sirf encoding hai, suraksha nahi."},
+ {q:"Design interview ka sabse pehla step kya hai?",
+  opts:["Diagram banana","Database chunna","Requirements saaf karna","Sharding karna"], a:2,
+  why:"Pehle scope tay karo — kya banana hai, kitne users, kya nahi banana. Bina iske baaki sab andaza hai."}
+];
+var qi=0, qScore=0, qAnswered=false;
+function renderQuiz(){
+  var box=document.getElementById("quizBox");
+  if(qi>=QUIZ.length){
+    box.innerHTML='<h3>Score: '+qScore+' / '+QUIZ.length+'</h3>'+
+      '<p class="qmeta">'+(qScore===QUIZ.length?"Shandaar — interview ke liye taiyaar ho!":qScore>=10?"Badhiaya! Jo galat hue, unke topics ek baar aur dekh lo.":qScore>=6?"Achhi shuruaat hai — flashcards se revision karke dobara try karo.":"Koi baat nahi — Mind Map se shuru karo, phir dobara try karo.")+'</p>'+
+      '<button class="btn primary" type="button" id="quizAgain">Dobara khelo</button>';
+    document.getElementById("quizAgain").addEventListener("click",function(){qi=0;qScore=0;qAnswered=false;renderQuiz();});
+    return;
+  }
+  var item=QUIZ[qi];
+  box.innerHTML='<div class="qbar" aria-hidden="true"><i style="width:'+Math.round(qi/QUIZ.length*100)+'%"></i></div>'+
+    '<p class="qmeta">Sawal '+(qi+1)+' / '+QUIZ.length+' · Score abhi: '+qScore+'</p>'+
+    '<h3>'+esc(item.q)+'</h3><div class="qopts">'+
+    item.opts.map(function(o,i){return '<button class="qopt" type="button" data-opt="'+i+'">'+esc(o)+'</button>';}).join("")+
+    '</div><div id="qWhy"></div>';
+  box.querySelectorAll("[data-opt]").forEach(function(b){
+    b.addEventListener("click",function(){
+      if(qAnswered) return; qAnswered=true;
+      var pick=+b.dataset.opt, right=pick===item.a;
+      if(right) qScore++;
+      box.querySelectorAll("[data-opt]").forEach(function(x){
+        if(+x.dataset.opt===item.a) x.classList.add("right");
+        else if(x===b) x.classList.add("wrong");
+        x.disabled=true;
+      });
+      document.getElementById("qWhy").innerHTML=
+        '<p class="qwhy"><b>'+(right?"Sahi jawab!":"Galat — sahi jawab upar hara wala hai.")+'</b> '+esc(item.why)+'</p>'+
+        '<button class="btn primary" type="button" id="qNext" style="margin-top:14px">'+(qi===QUIZ.length-1?"Result dekho":"Agla sawal →")+'</button>';
+      document.getElementById("qNext").addEventListener("click",function(){qi++;qAnswered=false;renderQuiz();});
+    });
+  });
+}
+
+/* ============ FRAMEWORK ============ */
+var FRAME=[
+ {t:"Requirements saaf karo", time:"~5 min", d:"Pehle scope tay karo: user kya-kya kar sakega (functional), aur system kitna tez/mazboot ho (non-functional — users, latency, availability). Kya nahi banana, ye bhi bol do. Bina iske baaki design andaza hai.",
+  say:"\"Pehle scope tay kar lete hain — core features ye teen hain, baaki out of scope. Scale kitna assume karun?\""},
+ {t:"Estimation karo", time:"~5 min", d:"DAU se QPS, storage aur bandwidth nikaalo. Read:write ratio poochho. Ye numbers hi batayenge cache chahiye, replica chahiye ya sharding. Neeche Calculator me practice karo.",
+  say:"\"1 crore DAU, har user 10 actions — matlab ~1,200 QPS average, peak ~3,500. Read-heavy hai, 100:1.\""},
+ {t:"API design karo", time:"~3 min", d:"3–6 main endpoints likho: naam, input, output. Yahi system ka contract hai. Idempotency ka dhyaan rakho — wahi request do baar aaye toh do baar kaam na ho.",
+  say:"\"POST /urls long URL lega, short code dega. GET /{code} redirect karega.\""},
+ {t:"Data model banao", time:"~4 min", d:"Entities aur access patterns likho: data kaise manga jayega? Uske hisaab se store chuno — SQL, NoSQL, cache, object storage. Pehle pattern, phir technology.",
+  say:"\"Lookup hamesha short code se hoga — primary key par index, kaam ho gaya.\""},
+ {t:"High-level design", time:"~8 min", d:"Boxes aur arrows: client → CDN/gateway → load balancer → services → cache/DB/queue. Ek read aur ek write ka safar bol-bol kar dikhao.",
+  say:"\"Request pehle cache dekhegi, miss par DB, phir cache me save karke jawab.\""},
+ {t:"Deep dive", time:"~15 min", d:"Sabse mushkil 1–2 hisso me gehra utro: celebrity fan-out, hot partition, cache invalidation, consistency. Yahi hissa interview jeet-ta hai — options batao, ek chuno, wajah do.",
+  say:"\"Yahan do raaste hain… main dusra chununga kyunki hamara read:write ratio 100:1 hai.\""},
+ {t:"Bottleneck & trade-off", time:"~5 min", d:"Khatm karne se pehle khud batao: 10x traffic par pehle kya tootega, SPOF kahan hai, kya trade-off liya. Khud kamzori batana kamzori nahi, seniority hai.",
+  say:"\"10x par pehle DB write bottleneck hoga — tab sharding launga. Abhi ke scale par zaroorat nahi.\""}
+];
+var frameSel=0;
+function renderFramework(){
+  document.getElementById("frameGrid").innerHTML=FRAME.map(function(f,i){
+    return '<button class="frame-step" type="button" data-frame="'+i+'" aria-pressed="'+(i===frameSel)+'">'+
+      '<span class="fn">STEP '+(i+1)+' · '+f.time+'</span><b>'+esc(f.t)+'</b><span>Detail dekho →</span></button>';
+  }).join("");
+  document.querySelectorAll("[data-frame]").forEach(function(b){
+    b.addEventListener("click",function(){ frameSel=+b.dataset.frame; renderFramework(); });
+  });
+  var f=FRAME[frameSel];
+  document.getElementById("frameDetail").innerHTML=
+    '<span class="chip blue">Step '+(frameSel+1)+' · '+f.time+'</span>'+
+    '<h3 style="margin-top:10px">'+esc(f.t)+'</h3><p>'+esc(f.d)+'</p>'+
+    '<div class="say">'+esc(f.say)+'</div>';
+}
+
+/* ============ CALCULATOR ============ */
+function fmtNum(n){
+  if(n>=1e9) return (n/1e9).toFixed(n>=1e10?0:1)+" arab";
+  if(n>=1e7) return (n/1e7).toFixed(n>=1e8?0:1)+" crore";
+  if(n>=1e5) return (n/1e5).toFixed(n>=1e6?0:1)+" lakh";
+  if(n>=1000) return Math.round(n).toLocaleString("en-IN");
+  if(n>=10) return String(Math.round(n));
+  return n.toFixed(1);
+}
+function fmtBytes(b){
+  var u=["B","KB","MB","GB","TB","PB"], i=0;
+  while(b>=1000 && i<u.length-1){ b/=1000; i++; }
+  return (b>=100?Math.round(b):b.toFixed(1))+" "+u[i];
+}
+var PRESETS={
+  small:{dau:4, act:10, ratio:5, size:1, years:3},
+  url:{dau:7, act:2, ratio:100, size:0.5, years:5},
+  insta:{dau:8.3, act:50, ratio:100, size:300, years:5},
+  chat:{dau:8, act:40, ratio:1, size:0.2, years:3}
+};
+function runCalc(){
+  var dau=Math.pow(10, parseFloat(document.getElementById("inDau").value));
+  var act=+document.getElementById("inAct").value;
+  var ratio=+document.getElementById("inRatio").value;
+  var sizeKB=parseFloat(document.getElementById("inSize").value);
+  var years=+document.getElementById("inYears").value;
+  document.getElementById("oDau").textContent=fmtNum(dau)+" users";
+  document.getElementById("oAct").textContent=act+" / din";
+  document.getElementById("oRatio").textContent=ratio+" : 1";
+  document.getElementById("oSize").textContent=sizeKB>=1000?(sizeKB/1000).toFixed(1)+" MB":sizeKB+" KB";
+  document.getElementById("oYears").textContent=years+" saal";
+  var totalPerDay=dau*act;
+  var writesPerDay=totalPerDay/(ratio+1), readsPerDay=totalPerDay-writesPerDay;
+  var avgQps=totalPerDay/86400, peakQps=avgQps*3;
+  var writeQps=writesPerDay/86400, readQps=readsPerDay/86400;
+  var storagePerYear=writesPerDay*sizeKB*1000*365*3;
+  var bandwidth=readQps*3*sizeKB*1000;
+  var servers=Math.max(1, Math.ceil(peakQps/1000));
+  var res=[
+    [fmtNum(avgQps)+" QPS","Average load (peak ~"+fmtNum(peakQps)+" QPS)"],
+    [fmtNum(readQps)+" / "+fmtNum(writeQps),"Read QPS / Write QPS (average)"],
+    [fmtBytes(storagePerYear),"Storage har saal (×3 replication ke saath)"],
+    [fmtBytes(storagePerYear*years),"Kul storage "+years+" saal me"],
+    [fmtBytes(bandwidth)+"/s","Peak bandwidth (reads)"],
+    ["~"+servers,"App servers chahiye (1,000 QPS/server maan kar)"]
+  ];
+  document.getElementById("calcResults").innerHTML=res.map(function(r){
+    return '<div class="result"><b>'+esc(r[0])+'</b><span>'+esc(r[1])+'</span></div>';
+  }).join("");
+  var v;
+  if(peakQps<100) v=["Ek server hi kaafi hai","Itne load par load balancer aur cache bhi zyada hain. Simple rakho: ek app server + ek database. Scale ki chinta baad me."];
+  else if(peakQps<3000) v=["Load balancer + cache ka samay hai","Kuch app servers ke aage load balancer, popular data Redis me, aur DB ke read replicas. Sharding abhi nahi."];
+  else if(peakQps<50000) v=["Cache, replicas aur queue — teeno lagenge","Read path cache/CDN se, writes queue se dheere-dheere, DB replicas ke saath. Hot data pehchanna sabse zaroori kaam hai."];
+  else v=["Sharding aur multi-region ki duniya","Itna load ek database nahi sambhalega. Data shard karo, har region me copies rakho, aur har hisse ko alag scale karo."];
+  if(writeQps>1000) v[1]+=" Write QPS zyada hai — database ki write capacity pehle check karo, wahi bottleneck banegi.";
+  if(sizeKB>=100) v[1]+=" Record bada hai — files object storage + CDN par rakho, DB me sirf link.";
+  document.getElementById("calcVerdict").innerHTML="<b>"+esc(v[0])+"</b><p>"+esc(v[1])+"</p>";
+}
+function initCalc(){
+  ["inDau","inAct","inRatio","inSize","inYears"].forEach(function(id){
+    document.getElementById(id).addEventListener("input",runCalc);
+  });
+  document.querySelectorAll("[data-preset]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var p=PRESETS[b.dataset.preset];
+      document.getElementById("inDau").value=p.dau;
+      document.getElementById("inAct").value=p.act;
+      document.getElementById("inRatio").value=p.ratio;
+      document.getElementById("inSize").value=p.size;
+      document.getElementById("inYears").value=p.years;
+      runCalc();
+    });
+  });
+  runCalc();
+}
+
+/* ============ FLASHCARDS ============ */
+var flashOrder=[], flashIdx=0, flashFlipped=false, flashKnown={};
+function shuffleFlash(){
+  flashOrder=TOPICS.map(function(t,i){return i;});
+  for(var i=flashOrder.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var tmp=flashOrder[i]; flashOrder[i]=flashOrder[j]; flashOrder[j]=tmp; }
+  flashIdx=0; flashFlipped=false; renderFlash();
+}
+function renderFlash(){
+  var t=TOPICS[flashOrder[flashIdx]];
+  var known=Object.keys(flashKnown).filter(function(k){return flashKnown[k];}).length;
+  document.getElementById("flashCard").innerHTML=
+    '<span class="fcat">'+esc(t.title)+' · Card '+(flashIdx+1)+' / '+TOPICS.length+'</span>'+
+    (flashFlipped
+      ? '<span class="fa">'+esc(t.ans)+'</span><span class="ftap">Sawal dekhne ke liye click karo</span>'
+      : '<span class="fq">'+esc(t.iq)+'</span><span class="ftap">Jawab socho, phir click karke dekho</span>');
+  document.getElementById("flashScore").textContent=known+" / "+TOPICS.length+" aata hai";
+}
+function nextFlash(){ flashIdx=(flashIdx+1)%TOPICS.length; flashFlipped=false; renderFlash(); }
+function initFlash(){
+  document.getElementById("flashCard").addEventListener("click",function(){ flashFlipped=!flashFlipped; renderFlash(); });
+  document.getElementById("flashKnow").addEventListener("click",function(){
+    flashKnown[TOPICS[flashOrder[flashIdx]].id]=true; nextFlash();
+  });
+  document.getElementById("flashAgain").addEventListener("click",function(){
+    flashKnown[TOPICS[flashOrder[flashIdx]].id]=false; nextFlash();
+  });
+  document.getElementById("flashShuffle").addEventListener("click",shuffleFlash);
+  shuffleFlash();
+}
+
+/* ============ MOCK INTERVIEW ============ */
+var MOCK=[
+ ["Design a URL Shortener","Read-heavy hai. Base62, cache aur 301 vs 302 par baat karo."],
+ ["Design WhatsApp","WebSocket, offline delivery, tick marks — teeno cover karo."],
+ ["Design Instagram Feed","Fan-out on write vs read, celebrity problem zaroor uthao."],
+ ["Design YouTube","Upload, transcoding queue aur CDN — yahi teen khambhe hain."],
+ ["Design a Rate Limiter","Token bucket aur Redis counter — gin-ti ek jagah kyun?"],
+ ["Design a Notification System","Queue, preferences, dedupe aur retry — chaaron bolo."],
+ ["Design Uber","Location updates, matching, aur map par drivers — real-time ka khel hai."],
+ ["Design Dropbox / Google Drive","File chunks, sync, aur conflict — badi file ko tukdon me bhejo."],
+ ["Design a Search Autocomplete","Trie ya prefix index, aur har keystroke par jawab — latency hi sab hai."],
+ ["Design Netflix","Video storage, CDN, aur recommendation — dekhna aasan, pahunchana mushkil."],
+ ["Design a Pastebin","URL shortener ka bhai — expiry aur abuse rokna extra hai."],
+ ["Design BookMyShow / Ticket Booking","Ek seat do logon ko na mile — locking aur consistency ka sawal hai."]
+];
+var mockLeft=45*60, mockTimerId=null;
+function fmtTime(s){ return Math.floor(s/60)+":"+("0"+(s%60)).slice(-2); }
+function renderMockChecks(){
+  document.getElementById("mockChecks").innerHTML=FRAME.map(function(f,i){
+    return '<li><button type="button" data-check="'+i+'" aria-pressed="false"><span class="box">✓</span><span>'+(i+1)+'. '+esc(f.t)+' <span style="color:var(--muted)">('+f.time+')</span></span></button></li>';
+  }).join("");
+  document.querySelectorAll("[data-check]").forEach(function(b){
+    b.addEventListener("click",function(){
+      b.setAttribute("aria-pressed", b.getAttribute("aria-pressed")!=="true");
+    });
+  });
+}
+function stopMockTimer(){
+  if(mockTimerId){ clearInterval(mockTimerId); mockTimerId=null; }
+  document.getElementById("mockToggle").textContent="Timer chalao";
+}
+function initMock(){
+  renderMockChecks();
+  document.getElementById("mockNew").addEventListener("click",function(){
+    var m=MOCK[Math.floor(Math.random()*MOCK.length)];
+    document.getElementById("mockPrompt").textContent=m[0];
+    document.getElementById("mockHint").textContent=m[1];
+    mockLeft=45*60; stopMockTimer();
+    document.getElementById("mockTimer").textContent=fmtTime(mockLeft);
+    renderMockChecks();
+  });
+  document.getElementById("mockToggle").addEventListener("click",function(){
+    if(mockTimerId){ stopMockTimer(); return; }
+    this.textContent="Timer roko";
+    mockTimerId=setInterval(function(){
+      if(mockLeft>0){ mockLeft--; document.getElementById("mockTimer").textContent=fmtTime(mockLeft); }
+      if(mockLeft<=0){ stopMockTimer(); document.getElementById("mockHint").textContent="Samay khatm! Ab khud ko number do: kitne steps poore hue?"; }
+    },1000);
+  });
+  document.getElementById("mockReset").addEventListener("click",function(){
+    mockLeft=45*60; stopMockTimer();
+    document.getElementById("mockTimer").textContent=fmtTime(mockLeft);
+    renderMockChecks();
+  });
+}
+
+/* ============ GLOSSARY ============ */
+var GLOSSARY=[
+ ["Latency","Ek request ko jawab milne me laga samay. Kam latency matlab tez mehsoos hota hai."],
+ ["Throughput","Ek second me kitna kaam hua — QPS isi ka dusra naam hai. Latency aur throughput alag cheezein hain."],
+ ["QPS","Queries Per Second. Estimation ka sabse pehla number."],
+ ["Bottleneck","System ka woh hissa jo sabse pehle haanfta hai — poori speed usi se tay hoti hai."],
+ ["Stateless","Server kuch yaad nahi rakhta; har request apni jaankari saath laati hai. Isi se servers aasani se badhte hain."],
+ ["Idempotent","Wahi kaam do baar karne par result ek baar jaisa hi rahe. Retry surakshit banata hai."],
+ ["Eventual Consistency","Data kuch der me sab jagah ek jaisa ho jayega — turant nahi, lekin hoga zaroor."],
+ ["Strong Consistency","Jo likha, wahi turant sabko dikhe. Banking ki zaroorat, keemat hai speed."],
+ ["Shard / Partition","Data ko tukdon me baant kar alag machines par rakhna."],
+ ["Hot Partition","Ek shard par hadd se zyada load — jaise celebrity ka account."],
+ ["Replication Lag","Copy (replica) asli data se kitna peeche hai."],
+ ["Failover","Main system gire toh backup ka khud sambhal lena."],
+ ["SPOF","Single Point of Failure — woh ek cheez jiske girne se sab gir jaye."],
+ ["TTL","Time To Live — cache/DNS jawab kitni der fresh mana jaye."],
+ ["Cache Hit / Miss","Data cache me mila (hit, tez) ya nahi mila (miss, DB tak jana pada)."],
+ ["Fan-out","Ek event ko bahut saari jagah phailana — jaise post ko sab followers ki feed me."],
+ ["Backpressure","Aage wala hissa slow ho toh peeche wale ko dheere karna, taaki bheed na mare."],
+ ["Circuit Breaker","Fail hoti service ko kuch der ke liye call karna band kar do, taaki woh sambhal sake."],
+ ["Dead Letter Queue","Baar-baar fail hue messages ki alag line — baad me dekhne ke liye."],
+ ["Pre-signed URL","Kuch der ke liye diya gaya khaas link jisse user seedha storage me file daal sake."],
+ ["Inverted Index","Shabd → un documents ki list jinme woh shabd hai. Search engine ka dil."],
+ ["SLA / SLO","Availability ka vaada (SLA) aur andar ka lakshya (SLO) — jaise 99.9% uptime."],
+ ["p99 Latency","100 me se 99 requests isse tez. Average se zyada sach bolta hai, kyunki dheeme wale users bhi users hain."],
+ ["Trade-off","Ek cheez paane ke liye dusri chhodna. System design matlab sahi trade-off chunna."]
+];
+function renderGlossary(){
+  var q=(document.getElementById("glossSearch").value||"").toLowerCase().trim();
+  var list=GLOSSARY.filter(function(g){ return !q || (g[0]+" "+g[1]).toLowerCase().indexOf(q)>-1; });
+  document.getElementById("glossGrid").innerHTML=list.length
+    ? list.map(function(g){ return '<div class="gloss"><b>'+esc(g[0])+'</b><p>'+esc(g[1])+'</p></div>'; }).join("")
+    : '<div class="empty"><b>Ye shabd nahi mila.</b><br>Doosra shabd try karo — jaise "latency" ya "shard".</div>';
+}
+
+/* ============ EXPORT PROGRESS ============ */
+function progressText(){
+  var doneList=TOPICS.filter(function(t){return done[t.id];});
+  var bmList=TOPICS.filter(function(t){return bookmarks[t.id];});
+  var lines=["System Design — meri progress","Done: "+doneList.length+" / "+TOPICS.length+" topics",""];
+  lines.push("✓ Done topics:");
+  doneList.forEach(function(t){ lines.push("  - "+t.title); });
+  if(!doneList.length) lines.push("  (abhi koi nahi)");
+  lines.push("","🔖 Bookmarked:");
+  bmList.forEach(function(t){ lines.push("  - "+t.title); });
+  if(!bmList.length) lines.push("  (abhi koi nahi)");
+  lines.push("","Baaki topics:");
+  TOPICS.filter(function(t){return !done[t.id];}).forEach(function(t){ lines.push("  - "+t.title+" ("+t.level+", "+t.mins+" min)"); });
+  return lines.join("\n");
+}
+function initExport(){
+  document.getElementById("exportBtn").addEventListener("click",function(){
+    var blob=new Blob([progressText()],{type:"text/plain;charset=utf-8"});
+    var a=document.createElement("a");
+    a.href=URL.createObjectURL(blob);
+    a.download="system-design-progress.txt";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); },2000);
+    document.getElementById("exportNote").textContent="Download ho gaya ✓ — file apne paas save kar lo.";
+  });
+  document.getElementById("copyBtn").addEventListener("click",function(){
+    var note=document.getElementById("exportNote");
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(progressText()).then(function(){
+        note.textContent="Copy ho gaya ✓ — jahan chaho paste kar do.";
+      },function(){ note.textContent="Copy nahi hua — download wala button use karo."; });
+    } else {
+      note.textContent="Is browser me copy nahi hoga — download wala button use karo.";
+    }
+  });
+}
+
+/* ============ INIT ============ */
+document.getElementById("search").addEventListener("input",renderTopics);
+document.querySelectorAll(".filter-btn").forEach(function(b){
+  b.addEventListener("click",function(){
+    levelFilter=b.dataset.level;
+    document.querySelectorAll(".filter-btn").forEach(function(x){x.setAttribute("aria-pressed",x===b);});
+    renderTopics();
+  });
+});
+document.getElementById("startBtn").addEventListener("click",function(){ openTopic(this.dataset.topic||"scalability"); });
+document.getElementById("randomBtn").addEventListener("click",function(){
+  openTopic(TOPICS[Math.floor(Math.random()*TOPICS.length)].id);
+});
+document.getElementById("bookmarkFilter").addEventListener("click",function(){
+  bookmarkOnly=!bookmarkOnly;
+  this.setAttribute("aria-pressed", bookmarkOnly);
+  renderTopics();
+});
+document.getElementById("glossSearch").addEventListener("input",renderGlossary);
+document.getElementById("overlay").addEventListener("click",function(e){ if(e.target===this) closeTopic(); });
+document.addEventListener("keydown",function(e){ if(e.key==="Escape") closeTopic(); });
+window.addEventListener("resize",function(){ fitGraph(false); });
+
+buildGraph();
+renderTopics();
+renderCases();
+renderVideos();
+renderRoadmap();
+renderFramework();
+initCalc();
+initFlash();
+initMock();
+renderQuiz();
+renderGlossary();
+initExport();
+updateProgress();
+updateStartBtn();
+</script>
+</body>
+</html>
