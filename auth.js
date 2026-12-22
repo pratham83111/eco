@@ -8,9 +8,10 @@
 
   var style = document.createElement("style");
   style.textContent =
-    "#sdAuthBtn{position:fixed;top:14px;right:14px;z-index:9998;padding:9px 16px;border-radius:999px;" +
-    "border:1px solid rgba(128,128,128,.4);background:var(--card,#fff);color:inherit;font:inherit;" +
+    "#sdAuthBtn{position:fixed;bottom:92px;right:14px;z-index:9998;padding:8px 14px;border-radius:999px;" +
+    "border:1px solid rgba(128,128,128,.4);background:var(--card,#fff);color:inherit;font:inherit;font-size:.85rem;" +
     "font-weight:600;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.15)}" +
+    "@media(min-width:900px){#sdAuthBtn{bottom:auto;top:84px}}" +
     "#sdAuthModal{position:fixed;inset:0;z-index:9999;display:none;place-items:center;" +
     "background:rgba(10,12,20,.55);padding:16px}" +
     "#sdAuthModal.open{display:grid}" +
