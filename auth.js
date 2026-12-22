@@ -29,8 +29,8 @@
   var btn = document.createElement("button");
   btn.id = "sdAuthBtn";
   btn.type = "button";
-  btn.textContent = configured ? "Login karo" : "Login jald aa raha hai";
-  document.body.appendChild(btn);
+  btn.textContent = "Login karo";
+  if (configured) document.body.appendChild(btn);
 
   var modal = document.createElement("div");
   modal.id = "sdAuthModal";
