@@ -838,7 +838,102 @@ html .node.rv.in{transform:translate(-50%,-50%) scale(1)}
 .tool-label{display:none}
 @media(max-width:1180px){.nav-links{display:none}.nav-tools{margin-left:auto}}
 @media(max-width:640px){.progress-pill{display:none}.lang-toggle button{padding:6px 7px;font-size:.76rem}.brand-name{font-size:.86rem}.brand{gap:6px}.logo-mark{width:32px;height:32px}.brand svg{width:32px;height:32px}.nav-in{gap:5px;padding:7px}.nav-tools{gap:4px}.icon-btn{padding:6px 7px}}
+
+/* ============================================================
+   DESTINATIONS — Home overview + Lessons / Designs / Builder / Practice
+   ============================================================ */
+.page-hidden{display:none!important}
+.nav-links a[aria-current="page"]{background:var(--blue-soft);color:var(--blue)}
+.bottom-nav a[aria-current="page"]{background:var(--blue-soft);color:var(--blue)}
+
+/* hero: one clear action right under the heading */
+.hero{padding:56px 0 24px}
+.hero h1{margin:20px 0 22px}
+.hero-cta{margin-top:0;align-items:center}
+.hero .btn.primary{padding:16px 30px;font-size:1.06rem;border-radius:16px}
+.hero-next{color:var(--muted);font-size:.9rem;font-weight:700;margin-top:12px}
+.hero-next b{color:var(--teal)}
+.hero .sub{margin-top:20px;font-size:1.05rem;max-width:34rem}
+.hero-stats{margin-top:34px;padding-top:22px;gap:16px 38px}
+.hero-stats b{font-size:1.5rem}
+@media(max-width:760px){
+  #themeBtn,.progress-pill{display:none!important}
+  .hero{padding:30px 0 14px;gap:30px}
+  .hero h1{font-size:clamp(2.3rem,11vw,2.9rem);margin:16px 0 18px}
+  .hero-cta{gap:9px}
+  .hero-cta .btn{flex:1 1 0;min-width:0;padding:15px 10px;font-size:.98rem;text-align:center}
+  .hero-cta .btn.primary{flex:1.25 1 0}
+  .hero .sub{font-size:1rem;margin-top:16px}
+  .hero-stats{gap:14px 22px;margin-top:26px}
+  .hero-stats b{font-size:1.32rem}
+  .flow-card{padding:19px 18px 17px}
+  .ticker{margin-top:26px}
+}
+
+/* learning journey: Start -> Explore map -> Practice */
+.journey-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px}
+.journey-step{position:relative;display:flex;flex-direction:column;gap:8px;text-align:left;width:100%;
+  background:var(--panel);border:1px solid var(--line);border-radius:21px;padding:23px;color:var(--ink);
+  text-decoration:none;box-shadow:0 1px 2px rgba(11,18,38,.04);
+  transition:border-color .18s,transform .18s,box-shadow .18s}
+.journey-step:hover{border-color:var(--blue);transform:translateY(-3px);box-shadow:var(--shadow)}
+.journey-step:not(:last-child)::after{content:"→" / "";position:absolute;right:-21px;top:50%;transform:translateY(-50%);
+  font-size:1.25rem;font-weight:800;color:var(--line2);z-index:2}
+.step-num{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;color:#fff;
+  font-family:"Sora",sans-serif;font-weight:800;font-size:1.02rem;background:var(--grad)}
+.journey-step:nth-child(2) .step-num{background:linear-gradient(135deg,#0a7d6c,#2dd4bf)}
+.journey-step:nth-child(3) .step-num{background:linear-gradient(135deg,#b45309,#f59e0b)}
+.journey-step h3{font-size:1.24rem}
+.journey-step p{color:var(--muted);font-size:.95rem;line-height:1.58;flex:1}
+.step-go{color:var(--blue);font-weight:800;font-size:.93rem}
+.dest-head{font-size:1.34rem;margin:38px 0 16px}
+.dest-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.dest-card{display:flex;flex-direction:column;gap:6px;background:var(--panel);border:1px solid var(--line);
+  border-radius:19px;padding:20px;color:var(--ink);text-decoration:none;box-shadow:0 1px 2px rgba(11,18,38,.04);
+  transition:border-color .18s,transform .18s,box-shadow .18s}
+.dest-card:hover{border-color:var(--blue);transform:translateY(-3px);box-shadow:var(--shadow)}
+.dest-count{font-family:"JetBrains Mono",monospace;font-size:.74rem;font-weight:700;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--blue)}
+.dest-card:nth-child(2) .dest-count{color:var(--teal)}
+.dest-card:nth-child(3) .dest-count{color:var(--violet)}
+.dest-card:nth-child(4) .dest-count{color:var(--amber)}
+.dest-card h3{font-size:1.16rem}
+.dest-card p{color:var(--muted);font-size:.9rem;line-height:1.55;flex:1}
+.dest-card .step-go{margin-top:6px}
+.profile-link-line{margin-top:20px;color:var(--muted);font-size:.95rem}
+.profile-link-line a{font-weight:800;text-decoration:none}
+.profile-link-line a:hover{text-decoration:underline}
+@media(max-width:940px){.dest-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){
+  .journey-grid{grid-template-columns:minmax(0,1fr);gap:24px}
+  .journey-step{padding:19px 20px}
+  .journey-step:not(:last-child)::after{content:"↓" / "";right:auto;left:34px;top:auto;bottom:-23px;transform:none}
+  .dest-grid{gap:12px}
+  .dest-card{padding:16px}
+  .dest-card p{font-size:.86rem}
+  .toolbar .search{flex:1 1 100%}
+}
+
+/* slim topic cards: title, level, duration, one line, Open lesson */
+.card{padding:20px;gap:9px}
+.card h3{font-size:1.18rem}
+.card .one{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:.94rem}
+.card-actions{margin-top:8px}
+.card-actions .open-btn{padding:11px}
+.done-btn,.bookmark-btn{padding:11px 13px}
+.sheet .tags{margin-top:4px}
+.sheet .tag{font-size:.76rem;padding:5px 10px}
+
+/* login note lives in the footer, never floats over content */
+.login-note{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;background:var(--panel2);
+  border:1px solid var(--line);border-radius:16px;padding:15px 18px;margin-bottom:20px;
+  color:var(--muted);font-size:.94rem;line-height:1.58}
+.login-note b{color:var(--ink)}
+.login-note a{font-weight:800;text-decoration:none;white-space:nowrap}
+.login-note a:hover{text-decoration:underline}
+.foot-actions{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}
 @media print{
+  .page-hidden{display:block!important}
   nav,.bottom-nav,.hero-cta,.graph-bar,.legend,.toolbar,.case-actions,.flash-actions,.builder-bar,.builder-foot,.nav-tools,.search-overlay{display:none!important}
   body{background:#fff}
   section{padding-top:24px}
@@ -875,7 +970,7 @@ html .node.rv.in{transform:translate(-50%,-50%) scale(1)}
     <span class="brand-text"><span class="brand-name">System <em>Design</em></span><span class="brand-sub">Graph me samjho · Hinglish</span></span>
   </a>
   <div class="nav-links">
-    <a href="#mindmap">Mind Map</a><a href="#topics">Topics</a><a href="#cases">Architecture</a><a href="#builder">Builder</a><a href="#framework">Framework</a><a href="#practice">Practice</a><a href="#quiz">Quiz</a>
+    <a href="#top" data-page-link="home">Home</a><a href="#topics" data-page-link="lessons">Lessons</a><a href="#cases" data-page-link="designs">Designs</a><a href="#builder" data-page-link="builder">Builder</a><a href="#practice" data-page-link="practice">Practice</a>
   </div>
   <div class="nav-tools"><div class="lang-toggle" role="group" aria-label="Language / Bhasha"><button type="button" data-lang-btn="en" aria-pressed="true">EN</button><button type="button" data-lang-btn="hi" aria-pressed="false">Hinglish</button></div><button class="icon-btn" id="globalSearchBtn" type="button" aria-label="Global search kholo"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4-4"/></svg><span class="tool-label">Search</span></button><button class="icon-btn" id="themeBtn" type="button">◐<span class="tool-label"> Theme</span></button></div>
   <div class="progress-pill" title="Is session ki progress">
@@ -886,18 +981,16 @@ html .node.rv.in{transform:translate(-50%,-50%) scale(1)}
 <main class="wrap" id="top">
 
   <!-- HERO -->
-  <div class="hero">
+  <div class="hero" data-page="home">
     <div>
       <p class="eyebrow"><span class="live-dot" aria-hidden="true"></span>Padho · Dekho · Graph me samjho</p>
       <h1>System Design,<br><span class="hl">graph me</span> <span class="hl2">samjho.</span></h1>
-      <p class="sub">Sirf notes padhne se architecture samajh nahi aata. Yahan 30 topics ek 42-node graph me jude hain — node par click karo, video dekho, 19 asli systems ke diagram follow karo, khud architecture banao, phir mock interview do.</p>
       <div class="hero-cta">
-        <a class="btn primary" href="#mindmap">Mind Map kholo ↓</a>
-        <button class="btn" id="startBtn" type="button">Pehla topic shuru karo</button>
-        <button class="btn" id="randomBtn" type="button"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="m15 15 6 6"/><path d="M4 4l5 5"/></svg>Random topic</button>
-        <a class="btn" href="#builder">Diagram banao</a>
+        <button class="btn primary" id="startBtn" type="button">Seekhna shuru karo →</button>
+        <a class="btn" href="#mindmap">Map explore karo</a>
       </div>
-      <p class="lang-hint"><b>EN / Hinglish</b> — upar wale button se kabhi bhi bhasha badlo · switch language anytime from the top</p>
+      <p class="hero-next" id="nextTopicHint"></p>
+      <p class="sub">30 topics ek 42-node graph me jude hain. Lesson padho, asli systems ke diagram dekho, khud design banao — phir mock interview do.</p>
       <div class="hero-stats">
         <div><b id="statTopics">30</b><span>Topics</span></div>
         <div><b id="statVideos">10</b><span>Videos</span></div>
@@ -925,53 +1018,103 @@ html .node.rv.in{transform:translate(-50%,-50%) scale(1)}
   </div>
 
 
-<div class="ticker" aria-hidden="true"><div class="ticker-track">
+<div class="ticker" data-page="home" aria-hidden="true"><div class="ticker-track">
   <span>Load Balancer</span><i></i><span>Redis Cache</span><i></i><span>Sharding</span><i></i><span>Kafka Queue</span><i></i><span>CDN</span><i></i><span>Rate Limiter</span><i></i><span>Replication</span><i></i><span>Consistent Hashing</span><i></i><span>WebSockets</span><i></i><span>Microservices</span><i></i><span>CAP Theorem</span><i></i><span>API Gateway</span><i></i>
   <span>Load Balancer</span><i></i><span>Redis Cache</span><i></i><span>Sharding</span><i></i><span>Kafka Queue</span><i></i><span>CDN</span><i></i><span>Rate Limiter</span><i></i><span>Replication</span><i></i><span>Consistent Hashing</span><i></i><span>WebSockets</span><i></i><span>Microservices</span><i></i><span>CAP Theorem</span><i></i><span>API Gateway</span><i></i>
 </div></div>
 
-<section id="profile">
- <div class="sec-head"><div><p class="eyebrow">Mera Dashboard</p><h2>Profile, XP aur certificate</h2><p class="desc">Naam set karo, XP kamao, badges unlock karo. Progress JSON download karke dusre device par import bhi kar sakte ho.</p></div></div>
- <div class="dashboard">
-  <div class="dash-card">
-   <h3 id="profileTitle">Learner profile</h3>
-   <p id="profileSub">Aaj ka goal set karo aur ek topic complete karke streak shuru karo.</p>
-   <div class="profile-row">
-    <input class="text-input" id="profileName" type="text" maxlength="40" placeholder="Tumhara naam — certificate ke liye" aria-label="Profile name">
-    <select class="text-input" id="profileGoal" aria-label="Learning goal"><option value="Interview taiyaari">Interview taiyaari</option><option value="Pehli tech job">Pehli tech job</option><option value="Senior role">Senior role</option><option value="Apna product banana">Apna product banana</option></select>
-    <button class="btn primary" id="profileSave" type="button">Profile save karo</button>
-   </div>
-   <div class="xpbar" aria-hidden="true"><i id="xpFill" style="width:0%"></i></div>
-   <p id="xpText" style="font-weight:700"></p>
-   <div class="stat-grid">
-    <div class="stat"><b id="statXp">0</b><span>XP</span></div>
-    <div class="stat"><b id="statLevel">1</b><span>Level</span></div>
-    <div class="stat"><b id="statStreak">0 din</b><span>Streak</span></div>
-    <div class="stat"><b id="statDone">0%</b><span>Course complete</span></div>
-   </div>
-   <div class="badge-grid" id="badgeGrid" aria-label="Achievements"></div>
-  </div>
-  <div class="dash-card">
-   <h3>Progress transfer + certificate</h3>
-   <p>Done topics, bookmarks, notes, quiz weak areas, flashcard schedule, mock attempts aur diagram — sab ek JSON file me.</p>
-   <div class="export-row">
-    <button class="btn primary" id="exportJsonBtn" type="button">⬇ Progress JSON</button>
-    <label class="file-label">⬆ Progress import<input id="importJsonInput" aria-label="Progress JSON file chuno" type="file" accept="application/json,.json"></label>
-   </div>
-   <p class="status-note" id="profileStatus" aria-live="polite"></p>
-   <div class="cert" id="certPreview"><span>Certificate preview</span><b id="certName">Tumhara Naam</b><span id="certText">80% topics complete karne par certificate unlock hoga.</span></div>
-   <div class="export-row"><button class="btn" id="certDownload" type="button">Certificate download karo</button></div>
-  </div>
- </div>
-</section>
+<section id="journey" data-page="home">
+    <div class="sec-head">
+      <div>
+        <p class="eyebrow">Learning Journey</p>
+        <h2>Teen steps me seekho</h2>
+        <p class="desc">Pehle ek lesson, phir poora map, phir practice — isi order me chalo, atko ge nahi.</p>
+      </div>
+    </div>
+    <div class="journey-grid">
+      <button class="journey-step" id="journeyStart" type="button">
+        <span class="step-num" aria-hidden="true">1</span>
+        <h3>Start karo</h3>
+        <p>Pehla lesson kholo — 10 minute me pehla concept pakka.</p>
+        <span class="step-go">Seekhna shuru karo →</span>
+      </button>
+      <a class="journey-step" href="#mindmap">
+        <span class="step-num" aria-hidden="true">2</span>
+        <h3>Map explore karo</h3>
+        <p>42 nodes ka mind graph — dekho sab topics aapas me kaise jude hain.</p>
+        <span class="step-go">Mind map kholo →</span>
+      </a>
+      <a class="journey-step" href="#practice">
+        <span class="step-num" aria-hidden="true">3</span>
+        <h3>Practice karo</h3>
+        <p>Flashcards, quiz aur mock interview se padha hua pakka karo.</p>
+        <span class="step-go">Practice kholo →</span>
+      </a>
+    </div>
+    <h3 class="dest-head">Kahan jana hai?</h3>
+    <div class="dest-grid">
+      <a class="dest-card" href="#topics" data-page-link="lessons">
+        <span class="dest-count">30 lessons</span>
+        <h3>Lessons</h3>
+        <p>Topics, mind map, videos, roadmap aur glossary.</p>
+        <span class="step-go">Lessons kholo →</span>
+      </a>
+      <a class="dest-card" href="#cases" data-page-link="designs">
+        <span class="dest-count">19 asli designs</span>
+        <h3>Designs</h3>
+        <p>URL Shortener se Stock Exchange tak ke case studies.</p>
+        <span class="step-go">Designs dekho →</span>
+      </a>
+      <a class="dest-card" href="#builder" data-page-link="builder">
+        <span class="dest-count">Diagram builder</span>
+        <h3>Builder</h3>
+        <p>Apna architecture diagram banao aur download karo.</p>
+        <span class="step-go">Builder kholo →</span>
+      </a>
+      <a class="dest-card" href="#practice" data-page-link="practice">
+        <span class="dest-count">60 quiz sawal</span>
+        <h3>Practice</h3>
+        <p>Flashcards, mock interview, framework aur calculator.</p>
+        <span class="step-go">Practice kholo →</span>
+      </a>
+    </div>
+    <p class="profile-link-line">Profile, XP aur certificate page ke aakhir me hai — <a href="#profile">Profile kholo →</a></p>
+  </section>
 
-  <!-- MIND MAP -->
-  <section id="mindmap">
+  <section id="topics" data-page="lessons">
+    <div class="sec-head">
+      <div>
+        <p class="eyebrow">Lessons</p>
+        <h2>Topic chuno, lesson kholo</h2>
+        <p class="desc">30 lessons — HLD se GenAI tak. Lesson kholo, ho jaye toh Done mark karo, mushkil wala bookmark kar lo.</p>
+      </div>
+    </div>
+    <div class="toolbar">
+      <label class="search">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="search" type="search" placeholder="Topic search karo — caching, kafka, sharding…" aria-label="Topic search">
+      </label>
+      <button class="filter-btn" data-level="All" aria-pressed="true" type="button">Sab</button>
+      <button class="filter-btn" data-level="Beginner" aria-pressed="false" type="button">Beginner</button>
+      <button class="filter-btn" data-level="Intermediate" aria-pressed="false" type="button">Intermediate</button>
+      <button class="filter-btn" data-level="Advanced" aria-pressed="false" type="button">Advanced</button>
+      <button class="filter-btn" id="randomBtn" type="button"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="m15 15 6 6"/><path d="M4 4l5 5"/></svg>Random topic</button>
+      <button class="filter-btn" id="bookmarkFilter" aria-pressed="false" type="button"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg>Bookmarked</button>
+    </div>
+    <div class="topic-grid" id="topicGrid"></div>
+    <div class="export-row">
+      <button class="btn" id="exportBtn" type="button">⬇ Progress download karo</button>
+      <button class="btn" id="copyBtn" type="button">Progress copy karo</button>
+      <span class="note" id="exportNote">Progress JSON Dashboard se download karke dusre device par import kar sakte ho.</span>
+    </div>
+  </section>
+
+  <section id="mindmap" data-page="lessons">
     <div class="sec-head">
       <div>
         <p class="eyebrow">Interactive Mind Graph</p>
         <h2>Sab topics, ek hi map par</h2>
-        <p class="desc">Kisi bhi node par click karo — uski explanation, usse jude topics aur pura lesson khul jayega. Map ko drag karke ghumao, zoom karke paas se dekho.</p>
+        <p class="desc">Kisi bhi node par click karo — explanation, jude topics aur pura lesson khul jayega.</p>
       </div>
     </div>
     <div class="graph-shell">
@@ -999,49 +1142,58 @@ html .node.rv.in{transform:translate(-50%,-50%) scale(1)}
     </div>
   </section>
 
-  <!-- TOPICS -->
-  <section id="topics">
+  <section id="videos" data-page="lessons">
     <div class="sec-head">
       <div>
-        <p class="eyebrow">Lessons</p>
-        <h2>Topic chuno, lesson kholo</h2>
-        <p class="desc">30 lessons — HLD, LLD, API design, security, consensus, ML aur GenAI tak. Har lesson me Hinglish notes, flow diagram, "kab use karo / kab nahi", interview question aur apne notes likhne ki jagah hai. Jo ho jaye use <b>Done</b> mark kar do, mushkil wala bookmark kar lo.</p>
+        <p class="eyebrow">Video Library</p>
+        <h2>Dekh ke samjho</h2>
+        <p class="desc">10 topics ke chune hue videos. Card par click karo — video yahi page par chalega, lesson bhi saath khulega.</p>
+      </div>
+    </div>
+    <div class="video-grid" id="videoGrid"></div>
+  </section>
+
+  <section id="roadmap" data-page="lessons">
+    <div class="sec-head">
+      <div>
+        <p class="eyebrow">Roadmap</p>
+        <h2>6 hafte, beginner se interview tak</h2>
+        <p class="desc">Order matter karta hai — building blocks, data, scale, LLD/API craft, distributed + AI, phir interview practice. Kisi bhi topic par click karke seedha lesson kholo.</p>
+      </div>
+    </div>
+    <div class="road" id="road"></div>
+  </section>
+
+  <section id="glossary" data-page="lessons">
+    <div class="sec-head">
+      <div>
+        <p class="eyebrow">Shabdawali</p>
+        <h2>Glossary — shabd, seedhi bhasha me</h2>
+        <p class="desc">60 shabd — latency se quorum, saga se embedding tak. Search karke turant matlab dekho.</p>
       </div>
     </div>
     <div class="toolbar">
       <label class="search">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-        <input id="search" type="search" placeholder="Topic search karo — caching, kafka, sharding…" aria-label="Topic search">
+        <input id="glossSearch" type="search" placeholder="Shabd search karo — latency, idempotent, shard…" aria-label="Glossary search">
       </label>
-      <button class="filter-btn" data-level="All" aria-pressed="true" type="button">Sab</button>
-      <button class="filter-btn" data-level="Beginner" aria-pressed="false" type="button">Beginner</button>
-      <button class="filter-btn" data-level="Intermediate" aria-pressed="false" type="button">Intermediate</button>
-      <button class="filter-btn" data-level="Advanced" aria-pressed="false" type="button">Advanced</button>
-      <button class="filter-btn" id="bookmarkFilter" aria-pressed="false" type="button"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg>Bookmarked</button>
     </div>
-    <div class="topic-grid" id="topicGrid"></div>
-    <div class="export-row">
-      <button class="btn" id="exportBtn" type="button">⬇ Progress download karo</button>
-      <button class="btn" id="copyBtn" type="button">Progress copy karo</button>
-      <span class="note" id="exportNote">Progress JSON Dashboard se download karke dusre device par import kar sakte ho.</span>
-    </div>
+    <div class="gloss-grid" id="glossGrid"></div>
   </section>
 
-  <!-- CASE STUDIES -->
-  <section id="cases">
+  <section id="cases" data-page="designs">
     <div class="sec-head">
       <div>
         <p class="eyebrow">Real Architecture</p>
         <h2>Asli systems kaise bante hain?</h2>
-        <p class="desc">19 classic interview designs — URL Shortener se Uber, Netflix, Google Maps, Payments, Ticket Booking, File Sync, Google Docs aur Stock Exchange tak. Har case me requirements, estimation, APIs, data model, deep dives aur trade-offs hain. <b>Flow chalao</b> dabao, ya design ko Builder me khol kar khud badlo.</p>
+        <p class="desc">19 classic interview designs — har case me requirements, estimation, APIs, data model aur trade-offs. Flow chalao, ya design ko Builder me khol kar khud badlo.</p>
       </div>
     </div>
     <div class="case-tabs" id="caseTabs" role="tablist"></div>
     <div class="case-panel" id="casePanel"></div>
   </section>
 
-<!--BUILDER-->
-<section id="builder">
+  <section id="builder" data-page="builder">
  <div class="sec-head"><div><p class="eyebrow">Architecture Playground</p><h2>Apna diagram khud banao</h2><p class="desc">Components jodo, drag karke jagah badlo, connect mode me do boxes ko jodo. Diagram ko JSON, SVG, PNG ya text me download karo — mock interview ki practice ke liye perfect.</p></div></div>
  <div class="builder-shell">
   <div class="builder-bar" id="builderPalette" aria-label="Diagram components"></div>
@@ -1062,32 +1214,70 @@ html .node.rv.in{transform:translate(-50%,-50%) scale(1)}
  </div>
 </section>
 
-  <!-- VIDEOS -->
-  <section id="videos">
+  <section id="practice" data-page="practice">
     <div class="sec-head">
       <div>
-        <p class="eyebrow">Video Library</p>
-        <h2>Dekh ke samjho</h2>
-        <p class="desc">10 topics ke chune hue videos. Card par click karo — video yahi page par chalega, lesson bhi saath khulega.</p>
+        <p class="eyebrow">Revision + Mock</p>
+        <h2>Padha hua pakka karo</h2>
+        <p class="desc">60 flashcards spaced repetition ke saath, aur 45 minute ka mock interview — jawab likho, rubric se khud ko number do.</p>
       </div>
     </div>
-    <div class="video-grid" id="videoGrid"></div>
+    <div class="practice-grid">
+      <div>
+        <button class="flash-card" id="flashCard" type="button" aria-label="Flashcard, jawab dekhne ke liye click karo"></button>
+        <div class="flash-actions">
+          <button class="btn" data-flash-rate="again" type="button">↻ Again</button>
+          <button class="btn" data-flash-rate="hard" type="button">Hard</button>
+          <button class="btn" data-flash-rate="good" type="button">✓ Good</button>
+          <button class="btn" data-flash-rate="easy" type="button">★ Easy</button>
+          <button class="btn" id="flashShuffle" type="button">Shuffle</button>
+          <span class="note" id="flashScore" style="align-self:center;color:var(--muted);font-weight:700;font-size:.9rem"></span>
+        </div>
+      </div>
+      <div class="calc-card">
+        <h3>Mock interview</h3>
+        <label style="font-weight:800;font-size:.9rem">Sawal chuno<br><select class="text-input" id="mockSelect" style="width:100%;margin-top:6px" aria-label="Mock interview question"></select></label>
+        <p class="mock-prompt" id="mockPrompt">Design a URL Shortener</p>
+        <p style="color:var(--muted);font-size:.92rem" id="mockHint">45 minute ka timer chalega. Framework ke 7 steps ek-ek karke tick karte jao.</p>
+        <p class="chip amber" id="mockPhase" style="margin-top:10px">Step 1/7 · Requirements (~5 min)</p>
+        <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:16px">
+          <span class="mock-timer" id="mockTimer">45:00</span>
+          <button class="btn primary" id="mockNew" type="button">Naya sawal do</button>
+          <button class="btn" id="mockToggle" type="button">Timer chalao</button>
+          <button class="btn" id="mockReset" type="button">Reset</button>
+        </div>
+        <ul class="check-list" id="mockChecks"></ul>
+        <label style="font-weight:800;font-size:.9rem;display:block;margin-top:16px">Apna jawab likho
+          <textarea class="text-input mock-answer" id="mockAnswer" placeholder="Requirements… Estimation (QPS/storage)… APIs… Data model… High-level design… Deep dive… Trade-offs…"></textarea>
+        </label>
+        <h4 style="font-family:'Sora',sans-serif;margin:18px 0 4px">Self-scoring rubric</h4>
+        <p style="color:var(--muted);font-size:.9rem">Har hisse ko 0–5 number do. Feedback checklist tumhare number aur jawab par based hogi — ye AI evaluation nahi hai.</p>
+        <div class="rubric" id="rubricBox"></div>
+        <div class="export-row"><button class="btn primary" id="mockSave" type="button">Attempt save karo + feedback</button></div>
+        <div id="mockFeedback" aria-live="polite"></div>
+        <h4 style="font-family:'Sora',sans-serif;margin:18px 0 4px">Pichhle attempts</h4>
+        <div class="attempt-list" id="attemptList"></div>
+      </div>
+    </div>
   </section>
 
-  <!-- ROADMAP -->
-  <section id="roadmap">
+  <section id="quiz" data-page="practice">
     <div class="sec-head">
       <div>
-        <p class="eyebrow">Roadmap</p>
-        <h2>6 hafte, beginner se interview tak</h2>
-        <p class="desc">Order matter karta hai — building blocks, data, scale, LLD/API craft, distributed + AI, phir interview practice. Kisi bhi topic par click karke seedha lesson kholo.</p>
+        <p class="eyebrow">Khud ko test karo</p>
+        <h2>60 sawal ka bank, kamzor topic pakdo</h2>
+        <p class="desc">15 sawal ka quick round, poora 60-sawal marathon, ya sirf weak topics. Har jawab ke saath wajah aur juda lesson.</p>
       </div>
     </div>
-    <div class="road" id="road"></div>
+    <div class="quiz-tools" role="group" aria-label="Quiz mode">
+      <button class="filter-btn" data-quiz-mode="15" aria-pressed="true" type="button">15 sawal quick</button>
+      <button class="filter-btn" data-quiz-mode="all" aria-pressed="false" type="button">Poora bank · 60</button>
+      <button class="filter-btn" data-quiz-mode="weak" aria-pressed="false" type="button">Weak topics</button>
+    </div>
+    <div class="quiz" id="quizBox"></div>
   </section>
 
-  <!-- FRAMEWORK -->
-  <section id="framework">
+  <section id="framework" data-page="practice">
     <div class="sec-head">
       <div>
         <p class="eyebrow">Interview Framework</p>
@@ -1099,8 +1289,7 @@ html .node.rv.in{transform:translate(-50%,-50%) scale(1)}
     <div class="frame-detail" id="frameDetail" aria-live="polite"></div>
   </section>
 
-  <!-- CALCULATOR -->
-  <section id="calculator">
+  <section id="calculator" data-page="practice">
     <div class="sec-head">
       <div>
         <p class="eyebrow">Capacity Estimation</p>
@@ -1192,97 +1381,12 @@ html .node.rv.in{transform:translate(-50%,-50%) scale(1)}
     </div>
   </section>
 
-  <!-- PRACTICE -->
-  <section id="practice">
-    <div class="sec-head">
-      <div>
-        <p class="eyebrow">Revision + Mock</p>
-        <h2>Padha hua pakka karo</h2>
-        <p class="desc">60 flashcards spaced repetition ke saath — Again/Hard/Good/Easy rating se card sahi samay par dobara aayega. Mock mode me sawal chuno, 45 minute me jawab likho, rubric se khud ko number do aur attempt save karo.</p>
-      </div>
-    </div>
-    <div class="practice-grid">
-      <div>
-        <button class="flash-card" id="flashCard" type="button" aria-label="Flashcard, jawab dekhne ke liye click karo"></button>
-        <div class="flash-actions">
-          <button class="btn" data-flash-rate="again" type="button">↻ Again</button>
-          <button class="btn" data-flash-rate="hard" type="button">Hard</button>
-          <button class="btn" data-flash-rate="good" type="button">✓ Good</button>
-          <button class="btn" data-flash-rate="easy" type="button">★ Easy</button>
-          <button class="btn" id="flashShuffle" type="button">Shuffle</button>
-          <span class="note" id="flashScore" style="align-self:center;color:var(--muted);font-weight:700;font-size:.9rem"></span>
-        </div>
-      </div>
-      <div class="calc-card">
-        <h3>Mock interview</h3>
-        <label style="font-weight:800;font-size:.9rem">Sawal chuno<br><select class="text-input" id="mockSelect" style="width:100%;margin-top:6px" aria-label="Mock interview question"></select></label>
-        <p class="mock-prompt" id="mockPrompt">Design a URL Shortener</p>
-        <p style="color:var(--muted);font-size:.92rem" id="mockHint">45 minute ka timer chalega. Framework ke 7 steps ek-ek karke tick karte jao.</p>
-        <p class="chip amber" id="mockPhase" style="margin-top:10px">Step 1/7 · Requirements (~5 min)</p>
-        <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:16px">
-          <span class="mock-timer" id="mockTimer">45:00</span>
-          <button class="btn primary" id="mockNew" type="button">Naya sawal do</button>
-          <button class="btn" id="mockToggle" type="button">Timer chalao</button>
-          <button class="btn" id="mockReset" type="button">Reset</button>
-        </div>
-        <ul class="check-list" id="mockChecks"></ul>
-        <label style="font-weight:800;font-size:.9rem;display:block;margin-top:16px">Apna jawab likho
-          <textarea class="text-input mock-answer" id="mockAnswer" placeholder="Requirements… Estimation (QPS/storage)… APIs… Data model… High-level design… Deep dive… Trade-offs…"></textarea>
-        </label>
-        <h4 style="font-family:'Sora',sans-serif;margin:18px 0 4px">Self-scoring rubric</h4>
-        <p style="color:var(--muted);font-size:.9rem">Har hisse ko 0–5 number do. Feedback checklist tumhare number aur jawab par based hogi — ye AI evaluation nahi hai.</p>
-        <div class="rubric" id="rubricBox"></div>
-        <div class="export-row"><button class="btn primary" id="mockSave" type="button">Attempt save karo + feedback</button></div>
-        <div id="mockFeedback" aria-live="polite"></div>
-        <h4 style="font-family:'Sora',sans-serif;margin:18px 0 4px">Pichhle attempts</h4>
-        <div class="attempt-list" id="attemptList"></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- QUIZ -->
-  <section id="quiz">
-    <div class="sec-head">
-      <div>
-        <p class="eyebrow">Khud ko test karo</p>
-        <h2>60 sawal ka bank, kamzor topic pakdo</h2>
-        <p class="desc">15 sawal ka quick round, poora 60-sawal marathon, ya sirf weak topics — teeno mode hain. Har jawab ke saath wajah aur juda lesson milega.</p>
-      </div>
-    </div>
-    <div class="quiz-tools" role="group" aria-label="Quiz mode">
-      <button class="filter-btn" data-quiz-mode="15" aria-pressed="true" type="button">15 sawal quick</button>
-      <button class="filter-btn" data-quiz-mode="all" aria-pressed="false" type="button">Poora bank · 60</button>
-      <button class="filter-btn" data-quiz-mode="weak" aria-pressed="false" type="button">Weak topics</button>
-    </div>
-    <div class="quiz" id="quizBox"></div>
-  </section>
-
-<!--COMPANY-->
-<section id="companies">
+  <section id="companies" data-page="practice">
  <div class="sec-head"><div><p class="eyebrow">Company-wise Practice</p><h2>Company ke hisaab se practice prompts</h2><p class="desc">Ye leaked ya exact interview questions nahi hain — har company ke aam design focus par based practice prompts hain. Kisi prompt par click karo, mock interview me khul jayega.</p></div></div>
  <div class="company-grid" id="companyGrid"></div>
 </section>
 
-  <!-- GLOSSARY -->
-  <section id="glossary">
-    <div class="sec-head">
-      <div>
-        <p class="eyebrow">Shabdawali</p>
-        <h2>Glossary — shabd, seedhi bhasha me</h2>
-        <p class="desc">60 shabd — latency se quorum, saga se embedding tak. Search karke turant matlab dekho.</p>
-      </div>
-    </div>
-    <div class="toolbar">
-      <label class="search">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-        <input id="glossSearch" type="search" placeholder="Shabd search karo — latency, idempotent, shard…" aria-label="Glossary search">
-      </label>
-    </div>
-    <div class="gloss-grid" id="glossGrid"></div>
-  </section>
-
-  <!-- RESOURCES -->
-  <section id="resources">
+  <section id="resources" data-page="home">
     <div class="sec-head">
       <div>
         <p class="eyebrow">Aur gehra padho</p>
@@ -1299,6 +1403,41 @@ html .node.rv.in{transform:translate(-50%,-50%) scale(1)}
       <a class="res-card" href="https://hub.gazar.dev/cheatsheets/estimation/" target="_blank" rel="noopener"><b>Estimation Cheat Sheet</b><p>Paanch formulas, availability table aur teen classic problems ke poore hisaab.</p><span>Padho →</span></a>
     </div>
   </section>
+
+  <section id="profile" data-page="home">
+ <div class="sec-head"><div><p class="eyebrow">Mera Dashboard</p><h2>Profile, XP aur certificate</h2><p class="desc">Naam set karo, XP kamao, badges unlock karo. Progress JSON download karke dusre device par import bhi kar sakte ho.</p></div></div>
+ <div class="dashboard">
+  <div class="dash-card">
+   <h3 id="profileTitle">Learner profile</h3>
+   <p id="profileSub">Aaj ka goal set karo aur ek topic complete karke streak shuru karo.</p>
+   <div class="profile-row">
+    <input class="text-input" id="profileName" type="text" maxlength="40" placeholder="Tumhara naam — certificate ke liye" aria-label="Profile name">
+    <select class="text-input" id="profileGoal" aria-label="Learning goal"><option value="Interview taiyaari">Interview taiyaari</option><option value="Pehli tech job">Pehli tech job</option><option value="Senior role">Senior role</option><option value="Apna product banana">Apna product banana</option></select>
+    <button class="btn primary" id="profileSave" type="button">Profile save karo</button>
+   </div>
+   <div class="xpbar" aria-hidden="true"><i id="xpFill" style="width:0%"></i></div>
+   <p id="xpText" style="font-weight:700"></p>
+   <div class="stat-grid">
+    <div class="stat"><b id="statXp">0</b><span>XP</span></div>
+    <div class="stat"><b id="statLevel">1</b><span>Level</span></div>
+    <div class="stat"><b id="statStreak">0 din</b><span>Streak</span></div>
+    <div class="stat"><b id="statDone">0%</b><span>Course complete</span></div>
+   </div>
+   <div class="badge-grid" id="badgeGrid" aria-label="Achievements"></div>
+  </div>
+  <div class="dash-card">
+   <h3>Progress transfer + certificate</h3>
+   <p>Done topics, bookmarks, notes, quiz weak areas, flashcard schedule, mock attempts aur diagram — sab ek JSON file me.</p>
+   <div class="export-row">
+    <button class="btn primary" id="exportJsonBtn" type="button">⬇ Progress JSON</button>
+    <label class="file-label">⬆ Progress import<input id="importJsonInput" aria-label="Progress JSON file chuno" type="file" accept="application/json,.json"></label>
+   </div>
+   <p class="status-note" id="profileStatus" aria-live="polite"></p>
+   <div class="cert" id="certPreview"><span>Certificate preview</span><b id="certName">Tumhara Naam</b><span id="certText">80% topics complete karne par certificate unlock hoga.</span></div>
+   <div class="export-row"><button class="btn" id="certDownload" type="button">Certificate download karo</button></div>
+  </div>
+ </div>
+</section>
 
   <footer>
     <a class="brand brand-foot" href="#top" aria-label="System Design — Graph Me Samjho, upar jao">
@@ -1332,17 +1471,18 @@ html .node.rv.in{transform:translate(-50%,-50%) scale(1)}
       <div class="next-card"><b>Backend ke baad</b><p>Login ke saath cloud progress, asli AI mock feedback, community doubts aur expert-reviewed original videos — ye sab server ke bina sach me nahi ho sakta.</p></div>
       <div class="next-card"><b>Feedback aur code</b><p>Galti dikhe ya naya topic chahiye? GitHub par issue kholo: <a href="https://github.com/pratham83111/eco" target="_blank" rel="noopener">github.com/pratham83111/eco</a></p></div>
     </div>
+    <div class="login-note"><span><b>Login jald aa raha hai</b> — tab tak apna progress JSON download karke surakshit rakho, login aate hi cloud par save hoga.</span><a href="#profile">Profile kholo →</a></div>
+    <div class="foot-actions"><button class="btn" id="themeBtnFoot" type="button">◐ Theme badlo</button></div>
     <p class="foot-note">Videos unke original creators ke hain (ByteByteGo aur dusre channels) — yahan sirf seekhne ke liye embed kiye gaye hain. Company prompts practice ke liye hain, leaked interview questions nahi.</p>
   </footer>
 </main>
 
 <nav class="bottom-nav" aria-label="Mobile navigation">
-  <a href="#mindmap"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="2.6"/><circle cx="4.5" cy="5" r="2"/><circle cx="19.5" cy="5" r="2"/><circle cx="4.5" cy="19" r="2"/><circle cx="19.5" cy="19" r="2"/><path d="m6 6.5 3.8 3.7M18 6.5l-3.8 3.7M6 17.5l3.8-3.7M18 17.5l-3.8-3.7"/></svg>Map</a>
-  <a href="#topics"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg>Topics</a>
-  <a href="#cases"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9z"/><path d="M12 12 20 7.5M12 12v9M12 12 4 7.5"/></svg>Designs</a>
-  <a href="#builder"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4.5 19.5 9.5 9 20H4v-5z"/><path d="m12.5 6.5 5 5"/></svg>Builder</a>
-  <a href="#practice"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>Practice</a>
-  <a href="#profile"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg>Profile</a>
+  <a href="#top" data-page-link="home"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 11 8-7 8 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/></svg>Home</a>
+  <a href="#topics" data-page-link="lessons"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.7A1.7 1.7 0 0 0 5 19.7z"/><path d="M5 19.5A1.5 1.5 0 0 1 6.5 18H19v3H6.5A1.5 1.5 0 0 1 5 19.5z"/></svg>Lessons</a>
+  <a href="#cases" data-page-link="designs"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9z"/><path d="M12 12 20 7.5M12 12v9M12 12 4 7.5"/></svg>Designs</a>
+  <a href="#builder" data-page-link="builder"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4.5 19.5 9.5 9 20H4v-5z"/><path d="m12.5 6.5 5 5"/></svg>Builder</a>
+  <a href="#practice" data-page-link="practice"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>Practice</a>
 </nav>
 
 <div class="search-overlay" id="searchOverlay" role="dialog" aria-modal="true" aria-labelledby="searchTitle">
@@ -1701,16 +1841,23 @@ function updateStartBtn(){
   var next = TOPICS.filter(function(t){ return !done[t.id]; })[0];
   var b=document.getElementById("startBtn");
   if(!b) return;
-  b.textContent = next ? ("▶ "+T("Continue: ","Aage badho: ")+next.title) : T("All topics done!","Sab topics done!");
+  b.textContent = T("Start learning →","Seekhna shuru karo →");
   b.dataset.topic = next ? next.id : "scalability";
+  var hint=document.getElementById("nextTopicHint");
+  if(hint) hint.innerHTML = next
+    ? T("Next up: ","Agla topic: ")+"<b>"+esc(next.title)+"</b> · "+next.mins+" min"
+    : T("All 30 topics done — practice time!","Saare 30 topics done — ab practice ka time!");
 }
 
 /* ============ MIND GRAPH ============ */
 var view = {x:0,y:0,s:1};
 var graphView, graphWorld;
 function applyView(){ graphWorld.style.transform = "translate("+view.x+"px,"+view.y+"px) scale("+view.s+")"; }
+var graphFitted=false;
 function fitGraph(centerOnRoot){
   var w = graphView.clientWidth, h = graphView.clientHeight;
+  if(!w || !h) return;
+  graphFitted=true;
   if(centerOnRoot && w < 640){
     view.s = 0.72;
     view.x = w/2 - 640*view.s; view.y = h/2 - 400*view.s;
@@ -1872,11 +2019,9 @@ function renderTopics(){
   grid.innerHTML=list.map(function(t){
     return '<article class="card'+(done[t.id]?" done":"")+'">'+
       '<div class="card-top"><span class="chip '+levelChip(t.level)+'">'+t.level+'</span>'+
-      '<span class="chip '+CATS[t.cat].chip+'">'+CATS[t.cat].label+'</span>'+
       '<span class="time">'+t.mins+' min'+(t.video?" · video":"")+'</span></div>'+
       '<h3>'+esc(t.title)+'</h3><p class="one">'+esc(t.one)+'</p>'+
-      '<div class="tags">'+t.tags.map(function(x){return '<span class="tag">'+esc(x)+'</span>';}).join("")+'</div>'+
-      '<div class="card-actions"><button class="open-btn" type="button" data-open="'+t.id+'">'+T("Open lesson","Lesson kholo")+'</button>'+
+      '<div class="card-actions"><button class="open-btn" type="button" data-open="'+t.id+'">'+T("Open lesson →","Lesson kholo →")+'</button>'+
       '<button class="bookmark-btn" type="button" data-bookmark="'+t.id+'" aria-pressed="'+!!bookmarks[t.id]+'" aria-label="'+esc(t.title)+T(" bookmark"," bookmark karo")+'"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="display:block"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg></button>'+
       '<button class="done-btn" type="button" data-done="'+t.id+'" aria-pressed="'+!!done[t.id]+'">'+(done[t.id]?"✓ Done":"Done?")+'</button></div></article>';
   }).join("");
@@ -1910,6 +2055,8 @@ function openTopic(id){
     '<button class="xbtn" type="button" id="sheetClose" aria-label="'+T("Close","Band karo")+'">✕</button></div>'+
     videoHtml+
     '<p class="lead">'+esc(t.lead)+'</p>'+
+    '<h4>'+T("Keywords","Keywords")+'</h4><div class="tags">'+
+      t.tags.map(function(x){return '<span class="tag">'+esc(x)+'</span>';}).join("")+'</div>'+
     '<h4>'+T("Flow at a glance","Flow ek nazar me")+'</h4><div class="flowline">'+
       t.flow.map(function(s){return '<span class="fstep">'+esc(s)+'</span>';}).join('<span class="arr">→</span>')+'</div>'+
     '<h4>'+T("Things to remember","Yaad rakhne wali baatein")+'</h4><ul class="keypoints">'+
@@ -2916,9 +3063,9 @@ function initGlobalSearch(){
   q=q.toLowerCase().trim();items=[];
   if(q.length<2){results.innerHTML='<p class="status-note">'+T("Topic, case study, word or company prompt — type anything. Like: kafka, uber, rag, latency.","Topic, case study, shabd ya company prompt — kuch bhi likho. Jaise: kafka, uber, rag, latency.")+'</p>';return;}
   TOPICS.forEach(function(t){if((t.title+" "+t.one+" "+t.tags.join(" ")).toLowerCase().indexOf(q)>-1)items.push({kind:"Topic",title:t.title,sub:t.one,act:function(){openTopic(t.id);}});});
-  CASES.forEach(function(c,i){if((c.name+" "+c.title+" "+c.desc).toLowerCase().indexOf(q)>-1)items.push({kind:"Case Study",title:c.title,sub:c.desc,act:function(){currentCase=i;renderCases();document.getElementById("cases").scrollIntoView({behavior:"smooth"});}});});
-  GLOSSARY.forEach(function(g){if((g[0]+" "+g[1]).toLowerCase().indexOf(q)>-1)items.push({kind:"Glossary",title:g[0],sub:g[1],act:function(){document.getElementById("glossSearch").value=g[0];renderGlossary();document.getElementById("glossary").scrollIntoView({behavior:"smooth"});}});});
-  COMPANY.forEach(function(c){c.prompts.forEach(function(p){if((c.name+" "+p).toLowerCase().indexOf(q)>-1)items.push({kind:c.name+" prompt",title:p,sub:c.focus,act:function(){loadMockPrompt(p,c.focus);document.getElementById("practice").scrollIntoView({behavior:"smooth"});}});});});
+  CASES.forEach(function(c,i){if((c.name+" "+c.title+" "+c.desc).toLowerCase().indexOf(q)>-1)items.push({kind:"Case Study",title:c.title,sub:c.desc,act:function(){currentCase=i;renderCases();goTo("cases");}});});
+  GLOSSARY.forEach(function(g){if((g[0]+" "+g[1]).toLowerCase().indexOf(q)>-1)items.push({kind:"Glossary",title:g[0],sub:g[1],act:function(){document.getElementById("glossSearch").value=g[0];renderGlossary();goTo("glossary");}});});
+  COMPANY.forEach(function(c){c.prompts.forEach(function(p){if((c.name+" "+p).toLowerCase().indexOf(q)>-1)items.push({kind:c.name+" prompt",title:p,sub:c.focus,act:function(){loadMockPrompt(p,c.focus);goTo("practice");}});});});
   items.forEach(function(it){var t=it.title.toLowerCase();it.score=(t===q?100:t.indexOf(q)===0?80:t.indexOf(q)>-1?60:20)+(it.kind==="Topic"?5:0);});items.sort(function(a,b){return b.score-a.score;});items=items.slice(0,12);active=0;
   results.innerHTML=items.length?items.map(function(it,i){return '<button class="search-result'+(i===active?" active":"")+'" type="button" data-sr="'+i+'"><span class="chip blue">'+esc(it.kind)+'</span><b>'+esc(it.title)+'</b><span>'+esc(it.sub)+'</span></button>';}).join(""):'<p class="status-note">'+T("Nothing found — try another word.","Kuch nahi mila — doosra shabd try karo.")+'</p>';
   results.querySelectorAll("[data-sr]").forEach(function(b){b.addEventListener("click",function(){close();items[+b.dataset.sr].act();});});
@@ -2953,7 +3100,7 @@ function renderCompanies(){
  document.getElementById("companyGrid").innerHTML=COMPANY.map(function(c){
   return '<article class="company-card"><h3>'+esc(c.name)+'</h3><p>'+esc(c.focus)+'</p><ul>'+c.prompts.map(function(p){return '<li><button type="button" data-company-prompt="'+esc(p)+'" data-company-focus="'+esc(c.focus)+'">'+esc(p)+' →</button></li>';}).join("")+'</ul></article>';
  }).join("");
- document.querySelectorAll("[data-company-prompt]").forEach(function(b){b.addEventListener("click",function(){loadMockPrompt(b.dataset.companyPrompt,b.dataset.companyFocus);document.getElementById("practice").scrollIntoView({behavior:"smooth"});});});
+ document.querySelectorAll("[data-company-prompt]").forEach(function(b){b.addEventListener("click",function(){loadMockPrompt(b.dataset.companyPrompt,b.dataset.companyFocus);goTo("practice");});});
 }
 function updateCounts(){
  document.getElementById("statTopics").textContent=TOPICS.length;
@@ -3318,7 +3465,7 @@ function loadCaseIntoBuilder(c){
  var idMap={};c.boxes.forEach(function(b,i){idMap[b[0]]="b"+(i+1);});
  c.steps.forEach(function(s){var e=[idMap[s[0]],idMap[s[1]]];if(e[0]&&e[1]&&!diagram.edges.some(function(x){return x[0]===e[0]&&x[1]===e[1];}))diagram.edges.push(e);});
  builderSeq=diagram.nodes.length+1;saveDiagram();renderBuilder();
- document.getElementById("builder").scrollIntoView({behavior:"smooth"});
+ goTo("builder");
 }
 
 /* ============ ENGLISH CONTENT: TOPICS ============ */
@@ -3868,10 +4015,9 @@ var UI_EN={
 "Padho · Dekho · Graph me samjho":"Read · Watch · Learn it as a graph",
 "graph me":"learn it as",
 "samjho.":"a graph.",
-"Sirf notes padhne se architecture samajh nahi aata. Yahan 30 topics ek 42-node graph me jude hain — node par click karo, video dekho, 19 asli systems ke diagram follow karo, khud architecture banao, phir mock interview do.":"Reading notes alone does not teach architecture. Here 30 topics are connected in a 42-node graph — click a node, watch a video, follow diagrams of 19 real systems, build your own architecture, then take a mock interview.",
-"Mind Map kholo ↓":"Open the Mind Map ↓",
-"Pehla topic shuru karo":"Start the first topic",
-"Diagram banao":"Build a diagram",
+"30 topics ek 42-node graph me jude hain. Lesson padho, asli systems ke diagram dekho, khud design banao — phir mock interview do.":"30 topics connected in a 42-node graph. Read a lesson, see diagrams of real systems, build your own design — then take a mock interview.",
+"Seekhna shuru karo →":"Start learning →",
+"Map explore karo":"Explore the map",
 "Quiz sawal":"Quiz questions",
 "Ek request ka safar":"The journey of one request",
 "Jab tum koi app kholte ho, peeche kuch aisa hota hai:":"When you open an app, something like this happens behind the scenes:",
@@ -3893,19 +4039,16 @@ var UI_EN={
 "80% topics complete karne par certificate unlock hoga.":"The certificate unlocks when you complete 80% of topics.",
 "Certificate download karo":"Download certificate",
 "Sab topics, ek hi map par":"All topics, on one map",
-"Kisi bhi node par click karo — uski explanation, usse jude topics aur pura lesson khul jayega. Map ko drag karke ghumao, zoom karke paas se dekho.":"Click any node — its explanation, connected topics and the full lesson will open. Drag to move the map, zoom to look closer.",
+"Kisi bhi node par click karo — explanation, jude topics aur pura lesson khul jayega.":"Click any node — its explanation, connected topics and the full lesson will open.",
 "Tip: category par click karke sirf woh branch highlight karo. Phone par map ko drag karo, do ungliyon se pinch karke zoom karo. ✓ wala node matlab woh lesson Done hai.":"Tip: click a category to highlight only that branch. On a phone, drag the map and pinch with two fingers to zoom. A ✓ node means that lesson is Done.",
 "Topic chuno, lesson kholo":"Pick a topic, open the lesson",
-"30 lessons — HLD, LLD, API design, security, consensus, ML aur GenAI tak. Har lesson me Hinglish notes, flow diagram, \"kab use karo / kab nahi\", interview question aur apne notes likhne ki jagah hai. Jo ho jaye use":"30 lessons — from HLD, LLD, API design, security and consensus to ML and GenAI. Every lesson has notes in your chosen language, a flow diagram, \"when to use it / when not\", an interview question and space for your own notes. Mark what is finished as",
-"mark kar do, mushkil wala bookmark kar lo.":", and bookmark the hard ones.",
+"30 lessons — HLD se GenAI tak. Lesson kholo, ho jaye toh Done mark karo, mushkil wala bookmark kar lo.":"30 lessons — from HLD to GenAI. Open a lesson, mark it Done when finished, and bookmark the hard ones.",
 "Sab":"All",
 "⬇ Progress download karo":"⬇ Download progress",
 "Progress copy karo":"Copy progress",
 "Progress JSON Dashboard se download karke dusre device par import kar sakte ho.":"Download the progress JSON from the Dashboard and import it on another device.",
 "Asli systems kaise bante hain?":"How are real systems built?",
-"19 classic interview designs — URL Shortener se Uber, Netflix, Google Maps, Payments, Ticket Booking, File Sync, Google Docs aur Stock Exchange tak. Har case me requirements, estimation, APIs, data model, deep dives aur trade-offs hain.":"19 classic interview designs — from URL Shortener to Uber, Netflix, Google Maps, Payments, Ticket Booking, File Sync, Google Docs and Stock Exchange. Every case has requirements, estimation, APIs, data model, deep dives and trade-offs.",
-"Flow chalao":"Play flow",
-"dabao, ya design ko Builder me khol kar khud badlo.":"to watch it run, or open the design in the Builder and change it yourself.",
+"19 classic interview designs — har case me requirements, estimation, APIs, data model aur trade-offs. Flow chalao, ya design ko Builder me khol kar khud badlo.":"19 classic interview designs — every case has requirements, estimation, APIs, data model and trade-offs. Play the flow, or open the design in the Builder and change it yourself.",
 "Apna diagram khud banao":"Build your own diagram",
 "Components jodo, drag karke jagah badlo, connect mode me do boxes ko jodo. Diagram ko JSON, SVG, PNG ya text me download karo — mock interview ki practice ke liye perfect.":"Add components, drag them into place, join two boxes in connect mode. Download the diagram as JSON, SVG, PNG or text — perfect for mock interview practice.",
 "Naam badlo":"Rename",
@@ -3961,7 +4104,7 @@ var UI_EN={
 "Ant":"Closing",
 "\"Abhi ke scale par ye kaafi hai…\"":"\"At the current scale, this is enough…\"",
 "Padha hua pakka karo":"Make what you studied stick",
-"60 flashcards spaced repetition ke saath — Again/Hard/Good/Easy rating se card sahi samay par dobara aayega. Mock mode me sawal chuno, 45 minute me jawab likho, rubric se khud ko number do aur attempt save karo.":"60 flashcards with spaced repetition — Again/Hard/Good/Easy ratings bring each card back at the right time. In mock mode, pick a question, write your answer in 45 minutes, score yourself with the rubric and save the attempt.",
+"60 flashcards spaced repetition ke saath, aur 45 minute ka mock interview — jawab likho, rubric se khud ko number do.":"60 flashcards with spaced repetition, and a 45-minute mock interview — write your answer and score yourself with the rubric.",
 "Sawal chuno":"Pick a question",
 "45 minute ka timer chalega. Framework ke 7 steps ek-ek karke tick karte jao.":"A 45-minute timer will run. Tick off the framework's 7 steps one by one.",
 "Naya sawal do":"Give a new question",
@@ -3972,7 +4115,7 @@ var UI_EN={
 "Pichhle attempts":"Previous attempts",
 "Khud ko test karo":"Test yourself",
 "60 sawal ka bank, kamzor topic pakdo":"A bank of 60 questions — catch your weak topics",
-"15 sawal ka quick round, poora 60-sawal marathon, ya sirf weak topics — teeno mode hain. Har jawab ke saath wajah aur juda lesson milega.":"A quick round of 15 questions, the full 60-question marathon, or only weak topics — all three modes. Every answer comes with the reason and the linked lesson.",
+"15 sawal ka quick round, poora 60-sawal marathon, ya sirf weak topics. Har jawab ke saath wajah aur juda lesson.":"A quick round of 15 questions, the full 60-question marathon, or only weak topics. Every answer comes with the reason and the linked lesson.",
 "15 sawal quick":"15-question quick",
 "Poora bank · 60":"Full bank · 60",
 "Company ke hisaab se practice prompts":"Practice prompts by company",
@@ -4015,7 +4158,30 @@ var UI_EN={
 "Shabd search karo — latency, idempotent, shard…":"Search a word — latency, idempotent, shard…",
 "System Design — Graph Me Samjho, upar jao":"System Design — Learn It as a Graph, back to top",
 "Search band karo":"Close search",
-"— upar wale button se kabhi bhi bhasha badlo · switch language anytime from the top":"— switch language anytime from the top · upar wale button se kabhi bhi bhasha badlo"
+"Teen steps me seekho":"Learn in three steps",
+"Pehle ek lesson, phir poora map, phir practice — isi order me chalo, atko ge nahi.":"First one lesson, then the whole map, then practice — follow this order and you will not get stuck.",
+"Start karo":"Start",
+"Pehla lesson kholo — 10 minute me pehla concept pakka.":"Open your first lesson — one concept locked in within 10 minutes.",
+"42 nodes ka mind graph — dekho sab topics aapas me kaise jude hain.":"A 42-node mind graph — see how all the topics connect to each other.",
+"Mind map kholo →":"Open the mind map →",
+"Practice karo":"Practice",
+"Flashcards, quiz aur mock interview se padha hua pakka karo.":"Make what you studied stick with flashcards, quiz and mock interviews.",
+"Practice kholo →":"Open practice →",
+"Kahan jana hai?":"Where do you want to go?",
+"Topics, mind map, videos, roadmap aur glossary.":"Topics, mind map, videos, roadmap and glossary.",
+"Lessons kholo →":"Open lessons →",
+"19 asli designs":"19 real designs",
+"URL Shortener se Stock Exchange tak ke case studies.":"Case studies from URL Shortener to Stock Exchange.",
+"Designs dekho →":"See the designs →",
+"Apna architecture diagram banao aur download karo.":"Build your own architecture diagram and download it.",
+"Builder kholo →":"Open the builder →",
+"60 quiz sawal":"60 quiz questions",
+"Flashcards, mock interview, framework aur calculator.":"Flashcards, mock interview, framework and calculator.",
+"Profile, XP aur certificate page ke aakhir me hai —":"Profile, XP and certificate are at the end of this page —",
+"Profile kholo →":"Open profile →",
+"Login jald aa raha hai":"Login is coming soon",
+"— tab tak apna progress JSON download karke surakshit rakho, login aate hi cloud par save hoga.":"— until then, download your progress JSON to keep it safe; once login arrives it will save to the cloud.",
+"◐ Theme badlo":"◐ Change theme"
 };
 
 /* ============ LANGUAGE: ENGLISH / HINGLISH ============ */
@@ -4155,6 +4321,55 @@ document.querySelectorAll("[data-lang-btn]").forEach(function(b){
 });
 applyLanguage("en",false);
 
+
+/* ============ DESTINATIONS / TABS ============ */
+var PAGE_OF={top:"home",journey:"home",resources:"home",profile:"home",
+  topics:"lessons",mindmap:"lessons",videos:"lessons",roadmap:"lessons",glossary:"lessons",
+  cases:"designs",builder:"builder",
+  practice:"practice",quiz:"practice",framework:"practice",calculator:"practice",companies:"practice"};
+var PAGE_TOP={home:"top",lessons:"topics",designs:"cases",builder:"builder",practice:"practice"};
+var currentPage=null;
+function showPage(page,targetId,instant){
+  var changed = currentPage!==page;
+  currentPage=page;
+  document.querySelectorAll("[data-page]").forEach(function(el){
+    el.classList.toggle("page-hidden", el.dataset.page!==page);
+  });
+  document.querySelectorAll("[data-page-link]").forEach(function(a){
+    if(a.dataset.pageLink===page) a.setAttribute("aria-current","page");
+    else a.removeAttribute("aria-current");
+  });
+  if(page==="lessons" && !graphFitted && graphView && graphView.clientWidth) fitGraph(true);
+  if(page==="builder" && typeof diagram!=="undefined" && diagram) renderBuilder();
+  var target=targetId||PAGE_TOP[page];
+  if(!target || target==="top" || target===PAGE_TOP[page]){
+    window.scrollTo({top:0,behavior:instant||changed?"instant":"smooth"});
+  } else {
+    var el=document.getElementById(target);
+    if(el) el.scrollIntoView({behavior:instant||changed?"instant":"smooth"});
+  }
+}
+function goTo(id){ showPage(PAGE_OF[id]||"home", id, false); }
+function routeFromHash(instant){
+  var id=(location.hash||"").replace("#","");
+  if(!id || !PAGE_OF[id]){ showPage("home","top",instant); return; }
+  showPage(PAGE_OF[id], id, instant);
+}
+function initRouter(){
+  document.addEventListener("click",function(e){
+    var a=e.target.closest && e.target.closest('a[href^="#"]');
+    if(!a) return;
+    var id=a.getAttribute("href").slice(1);
+    if(!PAGE_OF[id]) return;
+    e.preventDefault();
+    if(location.hash!=="#"+id) history.pushState(null,"","#"+id);
+    showPage(PAGE_OF[id], id, false);
+  });
+  window.addEventListener("hashchange",function(){ routeFromHash(true); });
+  window.addEventListener("popstate",function(){ routeFromHash(true); });
+  routeFromHash(true);
+}
+
 /* ============ INIT ============ */
 document.getElementById("search").addEventListener("input",renderTopics);
 document.querySelectorAll("[data-level]").forEach(function(b){
@@ -4165,6 +4380,8 @@ document.querySelectorAll("[data-level]").forEach(function(b){
   });
 });
 document.getElementById("startBtn").addEventListener("click",function(){ openTopic(this.dataset.topic||"scalability"); });
+document.getElementById("journeyStart").addEventListener("click",function(){ document.getElementById("startBtn").click(); });
+document.getElementById("themeBtnFoot").addEventListener("click",function(){ document.getElementById("themeBtn").click(); });
 document.getElementById("randomBtn").addEventListener("click",function(){
   openTopic(TOPICS[Math.floor(Math.random()*TOPICS.length)].id);
 });
@@ -4176,7 +4393,7 @@ document.getElementById("bookmarkFilter").addEventListener("click",function(){
 document.getElementById("glossSearch").addEventListener("input",renderGlossary);
 document.getElementById("overlay").addEventListener("click",function(e){ if(e.target===this) closeTopic(); });
 document.addEventListener("keydown",function(e){ if(e.key==="Escape") closeTopic(); });
-window.addEventListener("resize",function(){ fitGraph(false); });
+window.addEventListener("resize",function(){ if(graphView && graphView.clientWidth) fitGraph(false); });
 
 buildGraph();
 renderTopics();
@@ -4198,6 +4415,7 @@ renderCompanies();
 updateCounts();
 updateProgress();
 updateStartBtn();
+initRouter();
 </script>
 <script>
 /* ============ ANIMATION ENGINE ============ */
@@ -4242,7 +4460,7 @@ updateStartBtn();
   var SEL = ".sec-head,.card,.case-tab,.filter-btn,.palette-btn,.legend button,.conn-list button,.gbtn," +
     ".abox,.steps li,.vcard,.phase,.frame-step,.frame-detail,.cheat,.preset-row button," +
     ".flash-card,.qopt,.company-card,.gloss,.res-card,.next-card,.node,.stat,.result," +
-    ".case-detail,.keypoints li,.trade,.iq,.search-result,.attempt,.badge,.cert,.ticker,.rubric-row";
+    ".case-detail,.keypoints li,.trade,.iq,.search-result,.attempt,.badge,.cert,.ticker,.rubric-row,.journey-step,.dest-card";
   var parentCounts = new WeakMap();
   var io = null;
   if (!reduce && "IntersectionObserver" in window){
