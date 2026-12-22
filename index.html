@@ -6,13 +6,13 @@
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:,">
 <title>System Design — Graph Me Samjho | Hinglish Interview Course</title>
-<meta name="description" content="Hinglish me System Design seekho: 30 topics, 42-node interactive mind graph, 15 architecture case studies, diagram builder, 60-question quiz, flashcards, mock interview aur capacity calculator.">
+<meta name="description" content="Hinglish me System Design seekho: 30 topics, 42-node interactive mind graph, 19 architecture case studies, diagram builder, 60-question quiz, flashcards, mock interview aur capacity calculator.">
 <meta name="keywords" content="system design, HLD, LLD, interview preparation, mind map, architecture, Hinglish, ByteByteGo alternative">
 <meta name="author" content="Pratham">
 <meta name="theme-color" content="#0b1b30">
 <meta property="og:type" content="website">
 <meta property="og:title" content="System Design — Graph Me Samjho">
-<meta property="og:description" content="30 topics, 42-node mind graph, 15 case studies, diagram builder, mock interview aur 60-sawal quiz — sab Hinglish me.">
+<meta property="og:description" content="30 topics, 42-node mind graph, 19 case studies, diagram builder, mock interview aur 60-sawal quiz — sab Hinglish me.">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="System Design — Graph Me Samjho">
 <meta name="twitter:description" content="Mind graph, case studies, diagram builder aur mock practice ke saath System Design seekho.">
@@ -511,7 +511,7 @@ footer{margin-top:64px;border-top:1px solid var(--line);padding:30px 0 calc(36px
     <div>
       <p class="eyebrow">Padho · Dekho · Graph me samjho</p>
       <h1>System Design,<br><span class="hl">graph me</span> <span class="hl2">samjho.</span></h1>
-      <p class="sub">Sirf notes padhne se architecture samajh nahi aata. Yahan 30 topics ek 42-node graph me jude hain — node par click karo, video dekho, 15 asli systems ke diagram follow karo, khud architecture banao, phir mock interview do.</p>
+      <p class="sub">Sirf notes padhne se architecture samajh nahi aata. Yahan 30 topics ek 42-node graph me jude hain — node par click karo, video dekho, 19 asli systems ke diagram follow karo, khud architecture banao, phir mock interview do.</p>
       <div class="hero-cta">
         <a class="btn primary" href="#mindmap">Mind Map kholo ↓</a>
         <button class="btn" id="startBtn" type="button">Pehla topic shuru karo</button>
@@ -521,7 +521,7 @@ footer{margin-top:64px;border-top:1px solid var(--line);padding:30px 0 calc(36px
       <div class="hero-stats">
         <div><b id="statTopics">30</b><span>Topics</span></div>
         <div><b id="statVideos">10</b><span>Videos</span></div>
-        <div><b id="statCases">15</b><span>Case studies</span></div>
+        <div><b id="statCases">19</b><span>Case studies</span></div>
         <div><b id="statNodes">42</b><span>Graph nodes</span></div>
         <div><b id="statQuiz">60</b><span>Quiz sawal</span></div>
         <div><b>60</b><span>Flashcards</span></div>
@@ -647,7 +647,7 @@ footer{margin-top:64px;border-top:1px solid var(--line);padding:30px 0 calc(36px
       <div>
         <p class="eyebrow">Real Architecture</p>
         <h2>Asli systems kaise bante hain?</h2>
-        <p class="desc">15 classic interview designs — URL Shortener se Uber, Netflix, Google Maps, Payments aur Distributed KV Store tak. Har case me requirements, estimation, APIs, data model, deep dives aur trade-offs hain. <b>Flow chalao</b> dabao, ya design ko Builder me khol kar khud badlo.</p>
+        <p class="desc">19 classic interview designs — URL Shortener se Uber, Netflix, Google Maps, Payments, Ticket Booking, File Sync, Google Docs aur Stock Exchange tak. Har case me requirements, estimation, APIs, data model, deep dives aur trade-offs hain. <b>Flow chalao</b> dabao, ya design ko Builder me khol kar khud badlo.</p>
       </div>
     </div>
     <div class="case-tabs" id="caseTabs" role="tablist"></div>
@@ -918,7 +918,7 @@ footer{margin-top:64px;border-top:1px solid var(--line);padding:30px 0 calc(36px
     <p class="eyebrow">Iske baad kya?</p>
     <h2 style="font-size:1.6rem;margin-top:8px">Ab kya bacha hai — sach wala roadmap</h2>
     <div class="next-grid">
-      <div class="next-card"><b>Is version me aa gaya</b><p>30 topics, 42-node graph, 15 case studies, diagram builder, 60-sawal quiz, spaced-repetition flashcards, mock rubric, XP/badges/certificate aur progress import/export.</p></div>
+      <div class="next-card"><b>Is version me aa gaya</b><p>30 topics, 42-node graph, 19 case studies, diagram builder, 60-sawal quiz, spaced-repetition flashcards, mock rubric, XP/badges/certificate aur progress import/export.</p></div>
       <div class="next-card"><b>Backend ke baad</b><p>Login ke saath cloud progress, asli AI mock feedback, community doubts aur expert-reviewed original videos — ye sab server ke bina sach me nahi ho sakta.</p></div>
       <div class="next-card"><b>Feedback aur code</b><p>Galti dikhe ya naya topic chahiye? GitHub par issue kholo: <a href="https://github.com/pratham83111/eco" target="_blank" rel="noopener">github.com/pratham83111/eco</a></p></div>
     </div>
@@ -2059,7 +2059,8 @@ function caseDetailHtml(c){
   '<div class="case-detail"><b>Estimation</b><p>'+esc(d.est)+'</p></div>'+
   '<div class="case-detail"><b>APIs</b><ul>'+d.api.map(function(x){return '<li><code>'+esc(x)+'</code></li>';}).join("")+'</ul></div>'+
   '<div class="case-detail"><b>Data Model</b><p>'+esc(d.model)+'</p></div>'+
-  list("Deep Dives",d.deep)+list("Trade-offs",d.trade)+'</div>';
+  list("Deep Dives",d.deep)+list("Trade-offs",d.trade)+
+  (d.iq?'<div class="case-detail"><b>Interview Sawal</b><p>'+esc(d.iq)+'</p><p style="margin-top:6px"><b style="display:inline">Jawab:</b> '+esc(d.ans)+'</p></div>':"")+'</div>';
 }
 
 
@@ -2230,7 +2231,27 @@ CASES.push(
   desc:"Arabon pages ghumna, ek bhi do baar nahi, aur kisi site ko pareshan bhi nahi karna. Frontier, dedupe aur shishtachar.",
   boxes:[["frontier","URL Frontier","Agla page kaun sa"],["fetch","Fetcher Workers","Page laana"],["parse","Parser","Links nikaalna"],["seen","Seen Set (Bloom)","Dekha hua page?"],["store","Page Store","Content save"],["robots","Politeness Rules","robots.txt, rate"]],
   steps:[["frontier","fetch","Frontier agla URL deta hai — mahatva aur taazgi ke hisaab se"],["robots","fetch","Pehle robots.txt aur site ki rate limit dekhi jati hai"],["fetch","parse","Page aaya, parser uske saare links nikaalta hai"],["parse","seen","Har link seen-set me check hota hai — dekha hua dobara nahi"],["seen","frontier","Naye links frontier me jud jate hain"],["parse","store","Page ka content store hota hai — search index yahi se banta hai"]],
-  topic:"queues"}
+  topic:"queues"},
+ {id:"ticket",name:"Ticket Booking",title:"Design Ticketmaster / BookMyShow (Ticket Booking)",
+  desc:"Ek hi seat do logo ko nahi bikni chahiye, chahe 1 lakh log ek saath aa jayein. Seat hold, lock aur waiting room — yahi is design ka dil hai.",
+  boxes:[["client","User App","Seat map + booking"],["wait","Waiting Room","Queue se bheed sambhalo"],["svc","Booking Service","Hold + confirm"],["cache","Seat Map Cache","Tez reading"],["db","Seat Store (DB)","Status + version, asli sach"],["pay","Payment Service","Paisa + idempotency"]],
+  steps:[["client","wait","Bade concert par 1 lakh log ek saath — waiting room queue sabko ek saath DB par nahi bhejti"],["wait","cache","Baari aane par seat map cache se milta hai — thoda purana chalega, tez hona zaroori hai"],["client","svc","User seat chunta hai — booking service 5-10 minute ka hold lagati hai"],["svc","db","Hold par optimistic locking: seat ka version check hota hai, taaki ek seat do ko na mile"],["svc","pay","Payment hota hai idempotency key ke saath — do baar kata toh do booking nahi"],["pay","db","Payment safal toh booking confirm; fail ya hold expire toh seat wapas available"]],
+  topic:"distributed-transactions"},
+ {id:"dropbox",name:"Dropbox / File Sync",title:"Design Dropbox / Google Drive (File Sync)",
+  desc:"2GB file me 1 line badli, toh poori file dobara upload nahi honi chahiye. Chunking, hash aur deduplication ki kahani.",
+  boxes:[["client","Desktop / Mobile App","Folder watch karta hai"],["sync","Sync Service","Change log + cursor"],["chunk","Chunk Service","4MB tukde + hash"],["store","Object Storage","Asli data (S3 jaisa)"],["meta","Metadata DB","Files, versions, sharing"],["notify","Notification","Dusre devices ko khabar"]],
+  steps:[["client","chunk","File badli — app use 4MB chunks me tod kar har chunk ka SHA-256 hash nikaalta hai"],["chunk","store","Sirf badla hua chunk upload hota hai; jo hash pehle se hai woh dobara nahi jata (dedupe)"],["client","meta","Commit par metadata DB me naya file version likha jata hai"],["meta","notify","Dusre devices ko khabar jati hai: naya version aa gaya"],["sync","client","Har device apna cursor rakhta hai — server change log se sirf naye changes bhejta hai"],["meta","client","Do device par ek saath edit ho toh conflict copy banti hai — kisi ka kaam gayab nahi hota"]],
+  topic:"search-storage"},
+ {id:"docs",name:"Google Docs",title:"Design Google Docs (Real-time Collaborative Editing)",
+  desc:"10 log ek hi line ek saath edit karein, kisi ka text gayab na ho. Operational Transformation aur CRDT — do raaste, ek manzil.",
+  boxes:[["client","Editor (Browser/App)","Typing + cursor"],["gw","WebSocket Gateway","Live connection"],["collab","Collaboration Service","OT / CRDT merge"],["log","Operation Log","Har edit ka record"],["snap","Snapshot Store","Beech-beech ki copy"],["presence","Presence Service","Kaun kahan hai"]],
+  steps:[["client","gw","Har keystroke ek chhota operation banta hai — insert(pos, text) ya delete(pos, len)"],["gw","collab","Collaboration service operations ko sahi kram me lagati hai (OT) ya unique ID se merge karti hai (CRDT)"],["collab","log","Har operation seq number ke saath log me likha jata hai — version history yahi se banti hai"],["collab","client","Baaki editors ko wahi operation turant milta hai — sabki screen ek jaisi rehti hai"],["presence","client","Cursor aur naam presence service se dikhte hain — kaun kis line par hai"],["log","snap","Beech-beech me snapshot banta hai, taaki doc kholne par poori history replay na karni pade"]],
+  topic:"realtime"},
+ {id:"exchange",name:"Stock Exchange",title:"Design a Stock Exchange (Order Matching Engine)",
+  desc:"Speed hi paisa hai — microsecond ki deri bhi nuksan hai, aur ek bhi order khoya toh bharosa gaya. In-memory order book aur durable log ka sangam.",
+  boxes:[["client","Trader / Broker App","Buy + sell order"],["seq","Sequencer (Gateway)","Har order ko number"],["match","Matching Engine","Price-time priority"],["book","Order Book (Memory)","Price levels par queues"],["wal","Durable Log (WAL)","Crash ke baad replay"],["feed","Market Data Feed","Live book + trades"]],
+  steps:[["client","seq","Order aata hai — sequencer use ek number deta hai, yahi fairness ki guarantee hai"],["seq","wal","Order pehle durable log me likha jata hai — crash ho toh bhi order khoye nahi"],["wal","match","Matching engine per symbol single-threaded chalta hai — lock ki ladai khatam, kram hamesha ek"],["match","book","Price pehle, phir samay (sequence number) — sabse achhi keemat wala order pehle match hota hai"],["match","feed","Trade hote hi order-book aur trade feed WebSocket se sabko live jati hai"],["wal","book","Crash ke baad log replay karke order book bilkul waisa hi wapas ban jata hai"]],
+  topic:"event-driven"}
 );
 var CASE_DETAILS={
  url:{req:["Long URL se chhota code, click par redirect","Custom alias aur expiry (scope tay karo)","Click analytics bina redirect slow kiye"],est:"10 crore naye link/mahina ≈ 40 write QPS; read 100 guna ≈ 4,000 QPS. 5 saal me ~6 arab records, har ~500B → ~3 TB.",api:["POST /urls {longUrl, alias?} → {shortCode}","GET /{code} → 302 redirect","GET /urls/{code}/stats"],model:"urls(code PK, long_url, user_id, created_at, expires_at). Lookup sirf code se — ek index kaafi.",deep:["Base62 counter vs hash: counter chhota aur takraav-mukt, lekin andaza lag sakta hai","Cache popular links; 302 rakho taaki clicks gin sako"],trade:["301 tez (browser yaad rakhta hai) lekin analytics kho jata hai","Sharding code ke hash par — pehle din se zaroorat nahi"]},
@@ -2247,7 +2268,11 @@ var CASE_DETAILS={
  feed:{req:["Timeline tez, taaza, sahi kram","Post turant followers tak","Celebrity bhi sambhle"],est:"50 crore DAU, timeline read arabon. Fan-out on write: ausat follower 200 → ek post 200 writes.",api:["POST /posts","GET /timeline?cursor="],model:"Timeline Redis sorted set per user (post IDs); post store alag; graph service followers ke liye.",deep:["Hybrid fan-out + ranking layer","Timeline cache miss par DB se dobara banao (cold start)"],trade:["Chronological saaf lekin boring; ranked engaging lekin apardarshi","Taiyaar timeline memory khata hai — sirf active users ki rakho"]},
  typeahead:{req:["Har keystroke par sujhav","100ms se kam jawab","Trend taaza dikhe"],est:"10 arab searches roz → har search ~5 keystrokes = 50 arab requests. Cache hit hi bachaav hai.",api:["GET /suggest?q=sys → [suggestions]"],model:"Trie/prefix index me top-k per prefix; Redis cache popular prefixes; logs se roz rebuild.",deep:["Prefix ke top sujhav pehle se gin kar rakho — query par gin-ti nahi","Personalization halka rakho, warna cache bekaar"],trade:["Taazgi (naya trend) vs sthirta (galat sujhav na chadhe)","Har bhasha/lipi ke liye alag index"]},
  kvstore:{req:["Get/Put tez, hamesha uplabdh","Machine gire toh data na khoye","Scale aasani se badhe"],est:"Karodon keys, har key chhoti. 3 copies matlab 3 guna storage — uplabdhta ki keemat.",api:["PUT /{key} {value, version}","GET /{key} → value + version"],model:"Consistent hash ring par partition; har key ki N copies; version vector se takraav pehchano.",deep:["Quorum R+W>N rakho toh taaza data milega","Hinted handoff: giri machine ka data kuch der dusri rakhti hai"],trade:["AP chuna hai: hamesha jawab, kabhi purana — banking ke liye nahi","Tunable consistency: har query apni sakhti chune"]},
- crawler:{req:["Arabon pages, taaza rakho","Ek page do baar nahi","Site ko pareshan mat karo"],est:"10 arab pages, har ~100KB → 1 PB content. DNS aur bandwidth asli seema hai.",api:["Andar ka system: frontier se URL lo, page + links wapas do"],model:"Frontier priority queue; seen-set Bloom filter + store; page store object storage me.",deep:["URL normalization: ek hi page ke kai pate pehchano","Trap se bacho: calendar jaise anant links, gehrai ki seema"],trade:["Taazgi vs coverage: khabar site baar-baar, purana page kabhi-kabhi","Shishtachar (rate limit) dheema karta hai lekin sahi hai"]}
+ crawler:{req:["Arabon pages, taaza rakho","Ek page do baar nahi","Site ko pareshan mat karo"],est:"10 arab pages, har ~100KB → 1 PB content. DNS aur bandwidth asli seema hai.",api:["Andar ka system: frontier se URL lo, page + links wapas do"],model:"Frontier priority queue; seen-set Bloom filter + store; page store object storage me.",deep:["URL normalization: ek hi page ke kai pate pehchano","Trap se bacho: calendar jaise anant links, gehrai ki seema"],trade:["Taazgi vs coverage: khabar site baar-baar, purana page kabhi-kabhi","Shishtachar (rate limit) dheema karta hai lekin sahi hai"]},
+ ticket:{req:["Event search aur seat map","Seat hold 5-10 minute, phir payment","Booking confirm aur cancellation"],est:"Bade concert par 1M users, 50k seats. Read zyada (seat map), write kam lekin bahut contested — har seat ke peeche hazaaron log.",api:["GET /events/{id}/seats","POST /holds","POST /bookings","DELETE /holds/{id}"],model:"events; seats(event_id, seat_no, status, version); holds(seat_id, user_id, expires_at); bookings.",deep:["Double booking rokna: seat hold par optimistic locking (version check) ya DB row lock","Hold expire ho toh seat wapas available; payment fail ho toh hold release","Waiting room / queue se thundering herd roko — sabko ek saath DB par mat bhejo"],trade:["Seat ke liye strong consistency zaroori hai — galat seat matlab paisa wapas aur gussa","Seat-map reading cache se chalegi, thodi purani chalegi — speed wahan jeet-ti hai"],iq:"Payment ho gaya lekin booking confirm nahi hui toh?",ans:"Idempotency key + payment status reconciliation + saga/compensation — paisa ya toh booking me badle, ya wapas jaye, beech me atke nahi."},
+ dropbox:{req:["Upload/download aur folder sync","Sharing aur version history","Offline edit ke baad sync"],est:"100M users, avg file 500KB. Storage sabse bada kharcha hai — isliye deduplication zaroori hai.",api:["POST /files/initiate","PUT /chunks/{hash}","POST /files/commit","GET /changes?since=cursor"],model:"files; chunks(hash, size, ref_count); file_versions; shares. Metadata DB me, asal data object storage (S3 jaisa) me.",deep:["Chunking: file ko 4MB chunks me todo, har chunk ka hash (SHA-256) — sirf badla hua chunk upload hota hai","Same chunk do users ke paas hai toh ek hi copy store karo (dedupe)","Sync cursor: har device ek cursor rakhta hai, server change log se sirf naye changes bhejta hai"],trade:["Chhota chunk matlab kam upload lekin zyada metadata","Conflict (do device, same file) par last-write-wins ki jagah conflict copy banana safer hai"],iq:"Sync kaise pata chalega kya badla?",ans:"Har device ek cursor rakhta hai, server change log se sirf naye changes bhejta hai — poori file list dobara nahi aati."},
+ docs:{req:["Real-time typing sabko dikhe","Cursor/presence aur comments","Version history aur offline edit"],est:"Ek doc par aam taur par 2-10 editors; har keystroke ek chhota operation hai — data kam, lekin kram sab kuch hai.",api:["WebSocket: insert(pos, text)","WebSocket: delete(pos, len)","GET /docs/{id}/history"],model:"docs; operations(doc_id, seq, user_id, op); snapshots.",deep:["OT (Operational Transformation): server operations ko transform karke order deta hai","CRDT: har character ko unique ID, bina central order ke merge — offline ke liye behtar, metadata zyada","Beech-beech me snapshot lo taaki history replay lamba na ho"],trade:["OT simple aur kam storage, lekin server par nirbhar","CRDT offline-friendly, lekin complex aur memory zyada"],iq:"Do log same jagah type karein toh?",ans:"Deterministic tie-break (user ID / timestamp) se sab clients ek hi final order par pahunchenge — kisi ka text gayab nahi hoga."},
+ exchange:{req:["Buy/sell order lena","Price-time priority par matching","Order book live aur trade history"],est:"Bade exchange par lakhon orders/second. Har symbol ka alag order book — ek symbol ki bheed dusre ko na roke.",api:["POST /orders","DELETE /orders/{id}","WebSocket: order-book + trade feed"],model:"In-memory order book (price levels par queues); orders aur trades append-only log me.",deep:["Matching engine single-threaded per symbol — lock ki ladai khatam, order hamesha ek sequence me process hota hai","Har event pehle durable log (WAL/Kafka jaisa) me likho, phir match karo","Crash ke baad log replay se order book wapas ban jata hai"],trade:["In-memory super fast hai lekin crash par replay chahiye","DB har order par safe hai lekin slow — isliye log + memory ka combination"],iq:"Fairness kaise guarantee hogi?",ans:"Ek hi sequencer har order ko number deta hai; price pehle, phir usi number ka order — koi aage nahi nikal sakta."}
 };
 MOCK.push(["Design Uber","Location updates, matching aur surge — teeno cover karo."],["Design Netflix","Encoding, CDN aur adaptive streaming bolo."],["Design Google Maps","Tiles, routing graph aur live traffic."],["Design a Payment System","Idempotency, ledger aur reconciliation zaroor bolo."],["Design a Distributed KV Store","Consistent hashing, quorum aur repair."],["Design a Web Crawler","Frontier, dedupe aur politeness."],["Design a News Feed","Hybrid fan-out aur ranking."],["Design an ML Recommendation System","Candidate generation, ranking, feedback loop."],["Design a RAG Chatbot","Chunking, retrieval, rerank aur source dikhana."],["Design a Parking Lot (LLD)","Classes, spot allocation aur concurrency."]);
 /* ============ QUIZ: 15 -> 60, weak-topic tracking ke saath ============ */
@@ -2456,7 +2481,9 @@ function initProfile(){
  });
  document.getElementById("certDownload").addEventListener("click",function(){
   var pct=Math.round(doneCount()/TOPICS.length*100),xp=totalXP(),li=levelInfo(xp);
-  var html="<!doctype html><html lang='en'><head><meta charset='utf-8'><title>Certificate</title><style>body{font-family:Georgia,serif;background:#f4f6fb;display:grid;place-items:center;min-height:100vh;margin:0}.cert{background:#fff;border:4px double #b45309;border-radius:18px;padding:56px 64px;text-align:center;max-width:760px}h1{margin:0 0 8px}.name{font-size:2.2rem;font-weight:bold;margin:22px 0 6px}.muted{color:#555}</style></head><body><div class='cert'><p class='muted'>SYSTEM DESIGN — GRAPH ME SAMJHO</p><h1>Certificate of Completion</h1><p>Ye pramanit kiya jata hai ki</p><div class='name'>"+esc(APP_STATE.profile.name||"Learner")+"</div><p>ne System Design course ka "+pct+"% poora kiya — "+doneCount()+"/"+TOPICS.length+" topics, Level "+li.level+", "+xp+" XP.</p><p class='muted'>"+new Date().toLocaleDateString("en-IN",{day:"numeric",month:"long",year:"numeric"})+"</p></div></body></html>";
+  var html="<!doctype html><html lang='en'><head><meta charset='utf-8'><title>Certificate</title><style>body{font-family:Georgia,serif;background:#f4f6fb;display:grid;place-items:center;min-height:100vh;margin:0}.cert{background:#fff;border:4px double #b45309;border-radius:18px;padding:56px 64px;text-align:center;max-width:760px}h1{margin:0 0 8px}.name{font-size:2.2rem;font-weight:bold;margin:22px 0 6px}.muted{color:#555}</style></head><body><div class='cert'><p class='muted'>SYSTEM DESIGN — GRAPH ME SAMJHO</p><h1>Certificate of Completion</h1><p>Ye pramanit kiya jata hai ki</p><div class='name'>"+esc(APP_STATE.profile.name||"Learner")+"</div><p>ne System Design course ka "+pct+"% poora kiya — "+doneCount()+"/"+TOPICS.length+" topics, Level "+li.level+", "+xp+" XP.</p><p class='muted'>"+new Date().toLocaleDateString("en-IN",{day:"numeric",month:"long",year:"numeric"})+"</p></div><script src="auth-config.js"></script>
+<script src="auth.js"></script>
+</body></html>";
   downloadFile("system-design-certificate.html",html,"text/html;charset=utf-8");
  });
  renderProfile();
